@@ -1,6 +1,18 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #70 - Pembeda IN/OUT & Actual/Plan tidak lagi bergantung warna: seri "light" jadi pola garis (hatch)
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/components/ModelStackChart.jsx`, `src/components/StockCard.jsx`, `src/components/DeliveryCard.jsx` |
+| Masalah | IN/OUT dan Actual/Plan dibedakan dengan solid vs light (opasitas 0,3) sehingga sulit bagi pengguna buta warna.
+| Akar | Encoding visual hanya warna/opasitas.
+| Fix | Pola SVG `<pattern>` per model (garis diagonal pada latar warna 20%) dipakai untuk seri OUT/Plan; IN/Actual tetap solid. Legenda dan tooltip menampilkan sampel berpola dan label `· garis`; judul chart disesuaikan.
+| Verifikasi | DOM 1920: Stock `IN · solid` / `OUT · garis`, Delivery `Actual · solid` / `Plan · garis`; bar light memakai `fill="url(#…-hatch-N)"` (2 dan 18 batang), bar solid tetap warna; 0 error konsol. |
+| Pelajaran | Jangan mengandalkan warna/opasitas saja: gunakan pola, bentuk, atau label teks sebagai pembeda sekunder (WCAG 1.4.1 use of color).
+| Log Keyword | buta warna, color blind, solid light, hatch, pattern, use of color, WCAG 141, Fix #70 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
 ### Fix #69 - Palet warna standar per model (kontras antar model) untuk Stock, Delivery, Coverage
 | Kolom | Isi |
 |---|---|

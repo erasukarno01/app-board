@@ -164,7 +164,7 @@ export function DeliveryCard({ data, loading, stockData }) {
           ].filter((r) => (r.date || '') >= minDate);
           return (
             <ModelStackChart
-              title="Schedule per Model (pcs) — Actual solid · Plan light"
+              title="Schedule per Model (pcs) — Actual solid · Plan garis"
               rows={rows}
               models={allModels}
               colors={colors}

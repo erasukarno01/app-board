@@ -56,8 +56,8 @@ function StackLegend({ models, colors, solidLabel, lightLabel, cc }) {
         {solidLabel} · solid
       </span>
       <span className="inline-flex items-center gap-1">
-        <span className="inline-block w-2 h-2 rounded-sm" style={{ background: sample, opacity: 0.3 }} />
-        {lightLabel} · light
+        <span className="inline-block w-2 h-2 rounded-sm" style={{ background: `repeating-linear-gradient(45deg, ${sample} 0 1px, transparent 1px 3px)`, border: `1px solid ${sample}` }} />
+        {lightLabel} · garis
       </span>
     </div>
   );
@@ -71,7 +71,12 @@ function StackTooltip({ active, payload, models, colors, solidLabel, lightLabel,
     if (v <= 0) return null;
     return (
       <div key={`${prefix}-${m}`} className="flex items-center gap-1">
-        <span className="inline-block w-2 h-2 rounded-sm shrink-0" style={{ background: colors[m], opacity: prefix === 'l' ? 0.35 : 1 }} />
+        <span
+          className="inline-block w-2 h-2 rounded-sm shrink-0"
+          style={prefix === 'l'
+            ? { background: `repeating-linear-gradient(45deg, ${colors[m] || '#3b82f6'} 0 1px, transparent 1px 3px)`, border: `1px solid ${colors[m] || '#3b82f6'}` }
+            : { background: colors[m] }}
+        />
         <span>{m} {tag}</span>
         <b className="ml-auto pl-2">{v.toLocaleString()}</b>
       </div>
@@ -103,6 +108,7 @@ export function ModelStackChart({
 }) {
   const theme = useTheme();
   const cc = chartColors(theme);
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const list = Array.isArray(rows) ? rows : [];
   const modelList = models && models.length ? models : [...new Set(list.map((r) => r.model))].sort();
 
@@ -136,6 +142,19 @@ export function ModelStackChart({
       <div className="flex-1 min-h-[60px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 2, bottom: 0, left: -4 }} barCategoryGap="20%">
+            {/* Pola garis untuk seri "light" (OUT/Plan): tetap jelas tanpa
+                mengandalkan perbedaan warna/opasitas (aksesibilitas). */}
+            <defs>
+              {modelList.map((m, i) => {
+                const col = (colors || {})[m] || '#3b82f6';
+                return (
+                  <pattern key={`pat-${m}`} id={`${uid}-hatch-${i}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                    <rect width="5" height="5" fill={col} fillOpacity={0.2} />
+                    <line x1="0" y1="0" x2="0" y2="5" stroke={col} strokeWidth="1.6" />
+                  </pattern>
+                );
+              })}
+            </defs>
             <CartesianGrid stroke={cc.grid} vertical={false} />
             <XAxis
               dataKey="label"
@@ -161,14 +180,13 @@ export function ModelStackChart({
                 isAnimationActive={false}
               />
             ))}
-            {modelList.map((m) => (
+            {modelList.map((m, i) => (
               <Bar
                 key={`l-${m}`}
                 stackId="light"
                 dataKey={`l__${m}`}
                 name={`${m} ${lightLabel}`}
-                fill={(colors || {})[m] || '#3b82f6'}
-                fillOpacity={0.3}
+                fill={`url(#${uid}-hatch-${i})`}
                 maxBarSize={28}
                 isAnimationActive={false}
               />

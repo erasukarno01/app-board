@@ -15,7 +15,7 @@ function WeeklyFlowChart({ modelDaily, models, colors }) {
   }));
   return (
     <ModelStackChart
-      title="7-day Flow per Model (pcs) — IN solid · OUT light"
+      title="7-day Flow per Model (pcs) — IN solid · OUT garis"
       rows={rows}
       models={models}
       colors={colors}
