@@ -360,7 +360,7 @@ html {
 .ws-donut-label { font-size: 14px !important; line-height: 1; }
 
 /* Mode full-fill: layar landscape >=1024px dengan tinggi memadai */
-@media (min-width: 1024px) and (min-height: 680px) {
+@media (min-width: 900px) and (min-height: 500px) {
   html { font-size: clamp(13px, calc(8px + 0.74vh), 16px); }
   .board-main {
     padding: 6px;
@@ -427,4 +427,10 @@ html {
 /* Layar sangat lebar / 4K: skala tipografi & spacing naik proporsional */
 @media (min-width: 2200px) {
   html { font-size: clamp(16px, 0.8vw, 21px); }
+}
+
+/* TV 2K/4K: board dirender pada kanvas 1920x1080 lalu diskala proporsional
+   (App.jsx useTvScale), jadi tipografi memakai ukuran desain desktop persis. */
+html.tv-scaled {
+  font-size: 16px !important;
 }

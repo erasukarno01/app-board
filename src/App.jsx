@@ -11,9 +11,76 @@ import { CuringPuCard } from './components/CuringPuCard';
 import { orderBoardSlots } from './board-order';
 import { FgChartsPage } from './components/FgChartsPage';
 
+// TV 2K/4K: render board pada kanvas desain 1920×1080 lalu skala proporsional,
+// agar tampilannya identik dengan desktop (bukan campuran px tetap + rem).
+// Hanya untuk layar lebar >=2200px; desktop biasa dan mobile tidak berubah.
+function useTvScale() {
+  const [tv, setTv] = React.useState({ active: false, scale: 1, canvasW: 1920, fill: false });
+  React.useEffect(() => {
+    const calc = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // TV besar (>=2200) atau viewport kecil-landscape (<1024, mis. fullscreen TV 960x540):
+      // render desain 1080-tinggi lalu skala seragam -> tidak ada margin/distorsi.
+      const active = w >= 900 && w > h && (w >= 2200 || w < 1024);
+      const scale = active ? h / 1080 : 1;
+      setTv({
+        active,
+        scale,
+        canvasW: active ? w / scale : 1920,
+        // Sama dengan ambang media query layout fill di index.css.
+        fill: w >= 900 && h >= 500,
+      });
+      document.documentElement.classList.toggle('tv-scaled', active);
+    };
+    calc();
+    window.addEventListener('resize', calc);
+    window.addEventListener('orientationchange', calc);
+    return () => {
+      window.removeEventListener('resize', calc);
+      window.removeEventListener('orientationchange', calc);
+      document.documentElement.classList.remove('tv-scaled');
+    };
+  }, []);
+  return tv;
+}
+
+// Overlay diagnostik TV: buka dengan ?debug=1 lalu baca angka di layar.
+function DebugOverlay({ tv }) {
+  const [info, setInfo] = React.useState({});
+  React.useEffect(() => {
+    const read = () => {
+      const top = document.querySelector('.board-top');
+      const bottom = document.querySelector('.board-bottom');
+      const root = document.querySelector('.board-root');
+      const rr = root?.getBoundingClientRect();
+      setInfo({
+        vp: `${window.innerWidth} x ${window.innerHeight}`,
+        dpr: window.devicePixelRatio,
+        fillMq: window.matchMedia('(min-width: 1024px) and (min-height: 680px)').matches,
+        tv: `${tv.active} scale ${tv.scale.toFixed(3)} canvasW ${Math.round(tv.canvasW)} fill ${tv.fill}`,
+        root: rr ? `${Math.round(rr.width)} x ${Math.round(rr.height)}` : '-',
+        topCols: top ? getComputedStyle(top).gridTemplateColumns : '-',
+        bottomCols: bottom ? getComputedStyle(bottom).gridTemplateColumns : '-',
+        fullscreen: Boolean(document.fullscreenElement),
+      });
+    };
+    read();
+    const id = setInterval(read, 1000);
+    return () => clearInterval(id);
+  }, [tv]);
+  return (
+    <pre className="fixed left-1 top-1 z-50 m-0 p-1 rounded bg-black/80 text-amber-300 font-mono" style={{ fontSize: 11, lineHeight: 1.25 }}>
+      {Object.entries(info).map(([k, v]) => `${k}: ${v}`).join('\n')}
+    </pre>
+  );
+}
+
 function App() {
   const { metrics, isLoading, isError, error, lastUpdated, refetch } = useMetrics();
   const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const tv = useTvScale();
+  const showDebug = React.useMemo(() => new URLSearchParams(window.location.search).has('debug'), []);
 
   React.useEffect(() => {
     const handleKeyDown = (e) => {
@@ -68,7 +135,11 @@ function App() {
   // Posisi card dikunci: ASSEMBLY LINE → CURING PU → FINAL INSPECTION.
   const boardSlots = React.useMemo(() => orderBoardSlots(workstations), [workstations]);
   const totalGridItems = Math.max(1, boardSlots.length);
-  const wsGridStyle = { '--ws-cols': totalGridItems };
+  // Browser TV tidak mendukung repeat(var(--ws-cols), ...): saat layout fill,
+  // pasang kolom langsung via inline style.
+  const wsGridStyle = tv.fill
+    ? { gridTemplateColumns: `repeat(${totalGridItems}, minmax(0, 1fr))` }
+    : { '--ws-cols': totalGridItems };
 
   // Multi-halaman: 0 = dashboard existing (isi tak diubah), 1 = chart app-fg.
   // Interval auto-slide dari server (.env BOARD_SLIDE_SECONDS), default 10s.
@@ -96,7 +167,20 @@ function App() {
 
   return (
     <ThemeContext.Provider value={theme}>
-    <div className="board-root bg-primary">
+    <div
+      className="board-root bg-primary"
+      style={tv.active ? {
+        position: 'fixed',
+        inset: 'auto',
+        left: 0,
+        top: 0,
+        width: `${tv.canvasW}px`,
+        height: '1080px',
+        transform: `scale(${tv.scale})`,
+        transformOrigin: 'top left',
+      } : undefined}
+    >
+      {showDebug && <DebugOverlay tv={tv} />}
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-2 sm:px-3 py-1 bg-secondary/50 border-b border-white/5 shrink-0 min-w-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">

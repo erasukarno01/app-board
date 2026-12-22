@@ -1,6 +1,18 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #62 - TV 2K/4K: kanvas desain 1920×1080 diskala proporsional (identik dengan desktop)
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/App.jsx`, `src/index.css` |
+| Masalah | Di browser Smart TV 2K/4K tampilan tidak seperti desktop (desktop & mobile OK): teks relatif jauh lebih kecil dan proporsi berbeda. |
+| Akar | Layout fill native mencampur ukuran px tetap (`text-[10px]` 31+ elemen, donut cap 74px) dengan rem yang membesar (cap 21px): di 3840px kartu 2× lebar tapi label tetap 10px. |
+| Fix | Hook `useTvScale`: untuk layar landscape TV (lebar >=2200, atau 900–1023 seperti fullscreen TV 960×540), board dirender pada kanvas tinggi 1080 dengan lebar `w / (h/1080)` lalu `transform: scale(h/1080)` origin kiri-atas → mengisi tepat seluruh layar tanpa margin dan tanpa distorsi; `html.tv-scaled` dipaksa `font-size:16px`. Grid workstation dipasang inline (`repeat(n, minmax(0,1fr))`) karena browser TV tidak mendukung `repeat(var(--ws-cols), …)`. Ambang layout fill diturunkan 1024×680 → 900×500 agar TV 960×540 memakai layout desktop (bukan 2 kolom atas + 1 bawah). Desktop 1280–2199 dan mobile tidak berubah. |
+| Verifikasi | Angka dari TV: windowed 4800×2170 (dpr 2), fullscreen 960×540, `matchMedia` fill false tapi CSS fill aktif; `board-top` 2 kolom karena `repeat(var())` tak didukung. Playwright setelah fix: mobile 390×844 (1 kolom, tak diskala, tidak berubah); laptop 1366 & desktop 1920 (tidak diskala, 3 kolom, tidak berubah); TV 960×540, 4800×2170, 3840×2160 → kanvas aktif, root mengisi PERSIS viewport (tanpa margin), 3 kolom di kedua baris, 0 kartu overflow, 0 error konsol. |
+| Pelajaran | Untuk display TV, skalakan SELURUH kanvas desain dengan satu faktor; mencampur px tetap + rem + cap membuat proporsi berbeda di tiap perangkat. |
+| Log Keyword | TV 2K 4K, smart TV, skala proporsional, useTvScale, tv-scaled, Fix #62 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
 ### Fix #61 - "expected by now" & "🎯 Target · ahead/behind" digabung ke baris Good/NG/plan, rata kanan
 | Kolom | Isi |
 |---|---|
