@@ -452,7 +452,6 @@ export function WorkstationCard({ data, loading, isError, error, onRetry, label,
     ? Math.max(0, Number(stats.totalNg) || 0)
     : Math.max(0, Number(wo?.ngCount ?? stats.totalNg ?? 0) || 0);
   const goodQty = multiShift ? Math.max(0, Number(stats.goodQty) || 0) : Math.max(0, actualQty - ngQty);
-  const progressPercent = wo?.planQty ? Math.round((actualQty / wo.planQty) * 1000) / 10 : 0;
   // Satu penyebut untuk headline: target harian (fallback plan WO bila target kosong).
   const targetQty = (ws.dailyTarget ?? 0) > 0 ? ws.dailyTarget : (wo?.planQty ?? 0);
   const targetPercent = targetQty > 0 ? Math.round((actualQty / targetQty) * 1000) / 10 : 0;
@@ -481,9 +480,8 @@ export function WorkstationCard({ data, loading, isError, error, onRetry, label,
       : woStatus === 'active'
         ? { text: 'RUNNING', cls: 'bg-green-500/20 text-green-400', title: 'Work order berjalan' }
         : null;
-  // Baris WO plan hanya berguna bila benar-benar beda dari target shift (>10%).
+  // Qty planning WO selalu ditampilkan ringkas (tanpa persen kedua).
   const planQty = Number(wo?.planQty ?? 0);
-  const showWoPlan = planQty > 0 && Math.abs(planQty - targetQty) > Math.max(1, targetQty * 0.1);
   const seenDate = ws.lastSeen ? new Date(ws.lastSeen) : null;
   const seenValid = Boolean(seenDate && !Number.isNaN(seenDate.getTime()));
   const seenTime = seenValid ? seenDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -516,11 +514,24 @@ export function WorkstationCard({ data, loading, isError, error, onRetry, label,
             <span className="text-[11px] sm:text-xs text-gray-300 ml-auto shrink-0">{targetPercent}%</span>
           </div>
           <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden mb-0.5 shrink-0"><div className="h-full rounded-full" style={{ width: `${Math.min(100, targetPercent)}%`, backgroundColor: barColor }} /></div>
-          <div className="text-[10px] text-gray-400 mb-0 truncate shrink-0">
-            Good {goodQty.toLocaleString()} · NG {ngQty.toLocaleString()}
-            {showWoPlan && (
-              <span className="text-gray-300"> · WO plan {actualQty.toLocaleString()}/{planQty.toLocaleString()} ({progressPercent}%)</span>
-            )}
+          <div className="text-[10px] text-gray-400 mb-0 shrink-0 flex items-center gap-2 min-w-0">
+            <span className="truncate min-w-0">
+              Good {goodQty.toLocaleString()} · NG {ngQty.toLocaleString()}
+              {planQty > 0 && (
+                <span className="text-gray-300"> · plan {planQty.toLocaleString()}</span>
+              )}
+            </span>
+            <span className="ml-auto flex items-center gap-1.5 text-right whitespace-nowrap shrink-0">
+              {expectedNow != null && (
+                <span className="text-gray-400">expected {expectedNow.toLocaleString()}</span>
+              )}
+              {targetQty > 0 && (
+                <span>
+                  🎯 Target <b className="text-white">{targetQty.toLocaleString()}</b>
+                  {paceDelta != null && <b className={paceClass}> · {paceDelta >= 0 ? 'ahead' : 'behind'} {Math.abs(paceDelta).toLocaleString()}</b>}
+                </span>
+              )}
+            </span>
           </div>
           {woList.length > 1 && (
             <div className="mb-1.5 rounded-lg border border-white/10 divide-y divide-white/5 shrink-0">
@@ -537,13 +548,6 @@ export function WorkstationCard({ data, loading, isError, error, onRetry, label,
                   </div>
                 );
               })}
-            </div>
-          )}
-          {targetQty > 0 && (
-            <div className="text-[10px] mb-0.5 truncate shrink-0">
-              🎯 Target <b className="text-white">{targetQty.toLocaleString()}</b>
-              {expectedNow != null && <span className="text-gray-400"> · expected by now {expectedNow.toLocaleString()}</span>}
-              {paceDelta != null && <b className={paceClass}> · {paceDelta >= 0 ? 'ahead' : 'behind'} {Math.abs(paceDelta).toLocaleString()}</b>}
             </div>
           )}
         </>

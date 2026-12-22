@@ -168,8 +168,8 @@ describe('sanitizeWorkstationOee & sanitizeOeePayload', () => {
     assert.equal(out.summary.averageOee, 85); // (90 + 80) / 2, NOT (90 + 80 + 0) / 3 = 56.7
   });
 
-  it('multi-shift: hourly dipartisi per window dan target per segmen WO', () => {
-    const shift = { start: '06:00', end: '14:00', breaks: [], netMinutes: 435 };
+  it('multi-shift: hourly dipartisi per window dan target kapasitas penuh', () => {
+    const shift = { start: '06:00', end: '14:00', breaks: [{ from: '08:00', to: '08:15' }, { from: '12:00', to: '12:30' }], netMinutes: 435 };
     const now = new Date(2026, 11, 21, 10, 0, 0); // 10:00 di window 1
     const hourly = [
       { hour: '06:00', output: 100, ng: 0 },
@@ -192,9 +192,12 @@ describe('sanitizeWorkstationOee & sanitizeOeePayload', () => {
       hourlyData: hourly,
       allDowntimes: [],
     };
-    const out = sanitizeWorkstationOee(ws, { shift: { ...shift, windows: [{ id: '1', ...shift }, { id: '2', start: '14:00', end: '22:00', breaks: [], netMinutes: 435 }] }, now });
+    const out = sanitizeWorkstationOee(ws, { shift: { ...shift, windows: [{ id: '1', ...shift }, { id: '2', start: '14:00', end: '22:00', breaks: [{ from: '16:00', to: '16:15' }, { from: '20:00', to: '20:30' }], netMinutes: 435 }] }, now });
     // Actual hanya jam window 1 (bukan 1.750 gabungan semua jam).
     assert.equal(out.todayStats.totalScans, 150);
+    // Target shift = kapasitas penuh window (435 mnt × 60/16,5 = 1.581),
+    // bukan diprorata masa hidup WO.
+    assert.equal(out.dailyTarget, 1581);
     // Target per jam = kapasitas ideal jam penuh, bukan dipotong batas WO.
     assert.equal(out.hourTargets['06:00'], 218);
     assert.equal(out.hourTargets['13:00'], 218);

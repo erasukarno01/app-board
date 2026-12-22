@@ -1,5 +1,5 @@
 import { shiftWindow, parseLocalDate } from './dates.js';
-import { computeOeeMetrics, segmentedTarget, downtimeOverlapMin, num, round1, clampPct } from '../oee-formula.js';
+import { computeOeeMetrics, downtimeOverlapMin, num, round1, clampPct } from '../oee-formula.js';
 
 export const REPORT_WORKSTATIONS = [
   { id: 'SA', name: 'ASSEMBLY LINE', match: /assembly\s*line/i },
@@ -319,12 +319,9 @@ export function buildDraftRow(ws, win, now = new Date()) {
     unplannedDtMin = unplannedOverlap ?? 0;
     plannedDtMin = plannedOverlap ?? 0;
     shiftNetMin = windowNetMinutes(win, 0);
-    const spanMin = Math.max(1, (win.endAt.getTime() - win.startAt.getTime()) / 60000);
-    const netRatio = Math.min(1, shiftNetMin / spanMin);
-    const fullSeg = segmentedTarget(ws, win.startAt, win.endAt);
-    targetQty = fullSeg != null
-      ? Math.round(fullSeg * netRatio)
-      : (targetQty > 0 ? Math.round(targetQty * netRatio) : 0);
+    // targetQty = target kapasitas penuh window, sudah dihitung board
+    // (ws.dailyTarget = jumlah target per jam window ini).
+    targetQty = Math.max(0, Math.round(targetQty));
   }
   // Draft mid-shift: A/P/OEE dievaluasi terhadap porsi shift yang sudah berjalan
   // (sama seperti board); target_qty tetap target penuh. Finalisasi menghitung

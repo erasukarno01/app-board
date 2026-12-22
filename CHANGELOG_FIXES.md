@@ -1,6 +1,53 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #61 - "expected by now" & "🎯 Target · ahead/behind" digabung ke baris Good/NG/plan, rata kanan
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/components/OeeCard.jsx` |
+| Masalah | Baris `🎯 Target ... · expected by now ... · ahead/behind ...` terlalu panjang; expected lalu target diminta digabung ke baris Good/NG/plan dan rata kanan. |
+| Fix | Baris Good/NG/plan menjadi flex: kiri `Good · NG · plan` (truncate), kanan `expected <qty>` + `🎯 Target <qty> · ahead/behind <qty>` (`ml-auto text-right whitespace-nowrap`). Baris Target terpisah dihapus seluruhnya. |
+| Verifikasi | DOM live: `Good 778 · NG 0 · plan 1,500 || expected 870 || 🎯 Target 1,581 · behind 92`; tidak ada baris Target terpisah; 0 error konsol. |
+| Pelajaran | Informasi pembanding (expected) lebih dekat maknanya dengan actual/good, bukan dengan target. |
+| Log Keyword | expected by now, rata kanan, merge baris, Fix #61 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
+### Fix #60 - Tab Work Orders menampilkan WO dari shift draft dengan badge Draft
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `server/reports/aggregate.js`, `src/ReportsPage.jsx` |
+| Masalah | Tab Work Orders hanya menampilkan WO dari shift yang sudah final; WO shift berjalan (draft) tidak terlihat sampai finalize. |
+| Akar | `workOrderRows` dibangun hanya dari `buildDetailRows(finalRows)`. |
+| Fix | Field baru `draftWorkOrderRows` (dari row berstatus draft, tidak mengubah KPI/export final) dikirim di report; UI menggabungkan baris final + draft, baris draft diberi latar kuning transparan, badge `Draft`, sufiks shift `S1/S2` di kolom Date, dan KPI `WO rows captured` menghitung `final · draft`. |
+| Verifikasi | `/api/reports` 22 Des: 6 final + 2 draft (`WOM2612-036` SA 754/1.500, `WOM2612-034` FG 910/1.500). Playwright tab Work Orders: 8 baris, 2 di antaranya ber-badge Draft, KPI `8 · 6 final · 2 draft`, 0 error konsol. Test report-aggregate & report-api 13/13 lulus. |
+| Pelajaran | Data berjalan (draft) sebaiknya tampil dengan penanda status yang jelas, bukan disembunyikan, selama tidak mengubah angka final/export. |
+| Log Keyword | Work Orders tab, draft WO, badge Draft, draftWorkOrderRows, Fix #60 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` + `Restart-Service CentralDashboard-Board`. |
+### Fix #59 - Qty planning WO selalu tampil (lanjutan Fix #49)
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/components/OeeCard.jsx` |
+| Masalah | Setelah Fix #49 (sembunyikan WO plan bila dekat target), qty plan WO tidak terlihat sama sekali saat hanya ada 1 WO dan plan ≈ target. |
+| Akar | Baris `WO plan actual/plan (pct)` dan daftar WO (khusus >1 WO) sama-sama tidak dirender. |
+| Fix | Baris Good/NG selalu menampilkan `· plan <qty>` (tanpa persen kedua); `progressPercent`/`showWoPlan` yang tak terpakai dihapus. |
+| Verifikasi | DOM live: `Good 737 · NG 0 · plan 1,500` (SA) dan `Good 900 · NG 0 · plan 1,500` (FG); 0 error konsol. |
+| Pelajaran | Menyembunyikan informasi duplikat jangan sampai menghilangkan informasi dasar (plan qty) — sembunyikan persentase keduanya, bukan qty-nya. |
+| Log Keyword | WO plan tidak terlihat, plan qty, Fix #49 lanjutan, Fix #59 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
+### Fix #58 - Target shift = kapasitas penuh window (kebijakan Shift 1 06-14 / Shift 2 14-22)
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `server/oee-formula.js`, `server/reports/capture.js`, `server/oee-formula.test.mjs`, `server/report-capture.test.mjs` |
+| Masalah | Target harian di headline berbeda dari jumlah target per jam: SA 1.557 / FG 1.561 vs 1.581 (218×6 + 164 + 109). |
+| Akar | Target diprorata **masa hidup WO**: `segmentedTarget` hanya menghitung irisan WO × ideal cycle, sehingga menit sebelum WO mulai (SA 06:07:35, FG 06:06:23) tidak dianggap target. Kebijakan perusahaan: waktu kerja shift adalah 06:00–14:00 dan 14:00–22:00 (kapasitas penuh). |
+| Fix | `fullWindowTarget` = jumlah `hourTargets` window berjalan (1.581, pembulatan per jam); `expected by now` = target penuh × elapsedNet/windowNet; capture reports memakai `ws.dailyTarget` (target penuh dari board). `segmentedTarget` tetap tersedia sebagai utilitas analisis per-WO. |
+| Verifikasi | **47/47 test lulus** (oee-formula, report-capture, report-db, report-aggregate, report-api, report-kpi). Live: SA & FG `dailyTarget=1581` = jumlah hourTargets 06–13; draft 22 Des `target_qty=1581`. |
+| Pelajaran | Target OEE mengikuti kebijakan waktu kerja terjadwal (scheduled time), bukan masa hidup WO; waktu idle tanpa WO tetap loss. |
+| Log Keyword | target 1581, kapasitas penuh, scheduled time, segmentedTarget, kebijakan shift, Fix #58 |
+| Deploy | ✅ LIVE 2026-12-22 — `Restart-Service CentralDashboard-Board`. |
 ### Fix #57 - Standar cutoff harian 05:59 diterapkan pada pengelompokan hari
 | Kolom | Isi |
 |---|---|

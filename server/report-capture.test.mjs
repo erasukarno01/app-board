@@ -110,6 +110,7 @@ test('capture multi-window: draft shift 2 hanya memuat jam shift 2', () => {
   ] };
   const ws = sampleWs({
     lastSeen: now.toISOString(),
+    target: 1581,
     hourlyData: [
       { hour: '06:00', output: 300, ng: 0 },
       { hour: '10:00', output: 200, ng: 0 },
@@ -122,6 +123,7 @@ test('capture multi-window: draft shift 2 hanya memuat jam shift 2', () => {
   const rows = db.listRows('2026-12-21', '2026-12-21');
   const sa = rows.find((r) => r.workstation_id === 'SA');
   assert.equal(sa.shift_id, '2');
+  assert.equal(sa.target_qty, 1581); // kapasitas penuh window dari board
   assert.equal(sa.actual_qty, 270); // 150 + 120, bukan 770 semua jam
   assert.deepEqual(JSON.parse(sa.hourly_json).map((h) => h.hour), ['14:00', '15:00']);
   db.close();

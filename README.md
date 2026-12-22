@@ -60,7 +60,7 @@ Board punya 2 halaman berputar otomatis (`BOARD_SLIDE_SECONDS`, default 10 detik
 
 | Var | Default | Keterangan |
 |---|---|---|
-| `DAILY_TARGET_DEFAULT` / `DAILY_TARGET_<MODEL>` | 1450 | Target harian pcs (fallback; target shift dihitung dari ideal cycle WO). Reload otomatis ≤10 detik. |
+| `DAILY_TARGET_DEFAULT` / `DAILY_TARGET_<MODEL>` | 1450 | Target harian pcs (fallback). Target shift = kapasitas penuh window: net menit × 60 / ideal cycle (435 × 60 / 16,5 = 1.581). Reload otomatis ≤10 detik. |
 | `SHIFTS` | `06:00-14:00,14:00-22:00` | Daftar window shift (id 1,2,…). |
 | `SHIFT_BREAKS` | 4 break resmi | Break global; tiap window hanya memakai break di dalamnya. |
 | `SHIFT_NET_MINUTES` | (kosong) | Opsional memaksa net per window (sekarang diturunkan dari break = 435). |

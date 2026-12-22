@@ -575,14 +575,16 @@ function DowntimeNgTab({ report, cc }) {
 
 function WorkOrdersTab({ report }) {
   const rows = report.workOrderRows || [];
-  const sorted = rows.slice().sort((a, b) => (b.date + (b.woNumber || '')).localeCompare(a.date + (a.woNumber || '')));
+  const draftRows = (report.draftWorkOrderRows || []).map((w) => ({ ...w, draft: true }));
+  const allRows = [...rows, ...draftRows];
+  const sorted = allRows.slice().sort((a, b) => (b.date + (b.shiftId || '') + (b.woNumber || '')).localeCompare(a.date + (a.shiftId || '') + (a.woNumber || '')));
   const summary = report.woSummary;
   return (
     <div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mb-3">
         <Kpi label="Distinct work orders" value={int(summary?.total || 0)} hint={`${int(summary?.completed || 0)} completed`} />
         <Kpi label="WO completion" value={pctOrNull(summary?.completion)} hint="Completed / total WOs" tone={(summary?.completion || 0) >= 100 ? 'text-green-400' : 'text-yellow-400'} />
-        <Kpi label="WO rows captured" value={int(rows.length)} hint="Each row = WO observed per date" />
+        <Kpi label="WO rows captured" value={int(allRows.length)} hint={`${rows.length} final · ${draftRows.length} draft`} />
       </div>
       <div className="card p-2">
         {sorted.length ? (
@@ -604,12 +606,15 @@ function WorkOrdersTab({ report }) {
               </thead>
               <tbody>
                 {sorted.slice(0, 200).map((w, i) => (
-                  <tr key={i} className="border-b border-white/5">
-                    <td className="py-1.5 pr-2 font-mono">{w.date}</td>
+                  <tr key={`${w.date}-${w.shiftId || ''}-${w.woNumber || i}-${w.draft ? 'd' : 'f'}`} className={`border-b border-white/5 ${w.draft ? 'bg-accent-yellow/5' : ''}`}>
+                    <td className="py-1.5 pr-2 font-mono">{w.date}<span className="text-gray-400"> S{w.shiftId || '1'}</span></td>
                     <td className="py-1.5 pr-2">{w.workstationId}</td>
                     <td className="py-1.5 pr-2 font-semibold">{w.woNumber || '—'}</td>
                     <td className="py-1.5 pr-2 text-gray-400">{w.productName || w.productCode || '—'}{w.model ? ` · ${w.model}` : ''}</td>
-                    <td className={`py-1.5 pr-2 ${(w.status || '').toLowerCase() === 'completed' ? 'text-green-400' : ''}`}>{w.status || '—'}</td>
+                    <td className="py-1.5 pr-2">
+                      {w.draft && <span className="mr-1 px-1 rounded bg-accent-yellow/15 text-yellow-400 font-bold" title="Shift masih draft — angka berjalan">Draft</span>}
+                      <span className={(w.status || '').toLowerCase() === 'completed' ? 'text-green-400' : ''}>{w.status || '—'}</span>
+                    </td>
                     <td className="py-1.5 pr-2 text-right">{int(w.planQty)}</td>
                     <td className="py-1.5 pr-2 text-right">{int(w.goodQty)}</td>
                     <td className={`py-1.5 pr-2 text-right ${num(w.ngCount) > 0 ? 'text-red-400' : ''}`}>{int(w.ngCount)}</td>

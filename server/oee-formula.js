@@ -197,16 +197,6 @@ export function segmentedTarget(ws, rangeStart, rangeEnd) {
   return usedMin > 0 ? total : null;
 }
 
-// Rasio menit net terhadap menit span untuk skala target segmen.
-export function netRatioOfWindow(shift, netMinutes) {
-  const startMin = toMin(shift?.start) ?? 480;
-  const endMin = toMin(shift?.end) ?? 1020;
-  const overnight = endMin <= startMin;
-  const spanMin = overnight ? (1440 - startMin + endMin) : (endMin - startMin);
-  const net = num(netMinutes) > 0 ? num(netMinutes) : computeShiftTiming(shift).netMinutes;
-  return spanMin > 0 ? Math.min(1, net / spanMin) : 1;
-}
-
 // Total menit overlap event downtime berstempel waktu dengan sebuah rentang.
 // Null bila tidak ada event berstempel untuk jenis itu (pemanggil memakai fallback statistik).
 export function downtimeOverlapMin(events, kind, rangeStart, rangeEnd, nowCap = rangeEnd) {
@@ -453,20 +443,24 @@ export function sanitizeWorkstationOee(ws, { shift = null, dailyTarget = 0, now 
 
   if (multiShift) {
     const windowNet = num(shift.netMinutes) > 0 ? num(shift.netMinutes) : timing.netMinutes;
-    const netRatio = netRatioOfWindow(shift, windowNet);
-    // Baseline 450 = net shift Regular lama (08:00–17:00, breaks 90 mnt) asal
-    // target harian diturunkan (mis. 1635 untuk ideal cycle 16,5 dtk).
-    const fullSegTarget = segmentedTarget(ws, winRange.startAt, winRange.endAt);
-    const fullWindowTarget = fullSegTarget != null
-      ? Math.round(fullSegTarget * netRatio)
+    // Kebijakan perusahaan: target shift = kapasitas PENUH window (06-14 /
+    // 14-22), bukan diprorata masa hidup WO. Waktu idle tetap loss.
+    // Disamakan dengan baris target hourly: jumlah target per jam window ini
+    // (pembulatan per jam -> 1.581, bukan 1.582 dari satu pembulatan).
+    let hourTargetSum = 0;
+    for (const [label, v] of Object.entries(hourTargets)) {
+      const h = Number(String(label).slice(0, 2));
+      const bucket = new Date(winRange.startAt);
+      bucket.setHours(h, 0, 0, 0);
+      if (bucket < winRange.startAt) bucket.setDate(bucket.getDate() + 1);
+      if (bucket >= winRange.startAt && bucket < winRange.endAt) hourTargetSum += v;
+    }
+    const fullWindowTarget = hourTargetSum > 0
+      ? hourTargetSum
       : (target > 0 ? Math.round(target * (windowNet / 450)) : target);
-    const toTime = sameDay ? new Date(Math.min(now.getTime(), winRange.endAt.getTime())) : winRange.endAt;
-    const segExpected = segmentedTarget(ws, winRange.startAt, toTime);
-    expectedTarget = segExpected != null
-      ? Math.round(segExpected * netRatio)
-      : (sameDay && timing.elapsedNet >= 1 && fullWindowTarget > 0
-        ? Math.max(1, Math.round(fullWindowTarget * (timing.elapsedNet / windowNet)))
-        : fullWindowTarget);
+    expectedTarget = sameDay && timing.elapsedNet >= 1 && fullWindowTarget > 0
+      ? Math.max(1, Math.round(fullWindowTarget * (timing.elapsedNet / windowNet)))
+      : fullWindowTarget;
     denomMin = sameDay && timing.elapsedNet >= 1 ? timing.elapsedNet : windowNet;
     target = fullWindowTarget;
   }

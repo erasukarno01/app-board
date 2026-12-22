@@ -22,6 +22,8 @@ selesai & live (Fix #46–#57 di `CHANGELOG_FIXES.md`).
   (dikonfirmasi owner; `.env` app-board).
 - Kartu CURING PU bersumber dari Keeping (`C:\keeping\stock_fg.db`), bukan
   app-stock. Rack Keeping saat ini kosong sampai ada scan IN.
+- Target shift = **kapasitas penuh window** (kebijakan perusahaan: Shift 1
+  06-14, Shift 2 14-22), bukan diprorata masa hidup WO. Waktu idle = loss.
 - Jangan menilai OEE board dari `hourly` mentah; counter WO adalah acuan
   per-WO, dan header WO hulu bisa agregat (lihat Fix #52).
 

@@ -368,6 +368,13 @@ function buildMetrics(rawRows, resolved) {
   const detail = buildDetailRows(finalRows);
   const pareto = buildPareto(detail.downtimeRows, detail.ngRows);
   const finalByWs = rowsByWorkspace(finalRows);
+  // WO dari shift yang masih draft (ditampilkan dengan badge Draft di UI,
+  // tidak ikut KPI/export final).
+  const draftWorkOrderRows = normalizedRows
+    .filter((r) => r.status === 'draft')
+    .flatMap((r) => r.workOrders.map((w) => ({
+      date: r.date, workstationId: r.workstationId, shiftId: r.shiftId, shiftName: r.shiftName, draft: true, ...w,
+    })));
 
   const kpi = {};
   const kpiByWsShift = {};
@@ -410,6 +417,7 @@ function buildMetrics(rawRows, resolved) {
     downtimeRows: detail.downtimeRows,
     ngRows: detail.ngRows,
     workOrderRows: detail.workOrderRows,
+    draftWorkOrderRows,
     downtimeByCategory: pareto.downtimeByCategory,
     ngByCategory: pareto.ngByCategory,
     woSummary: buildWoSummary(detail.workOrderRows),
@@ -524,6 +532,7 @@ export function buildReport(db, { period = 'weekly', date, now = new Date() } = 
     downtimeRows: metrics.downtimeRows,
     ngRows: metrics.ngRows,
     workOrderRows: metrics.workOrderRows,
+    draftWorkOrderRows: metrics.draftWorkOrderRows,
     downtimeByCategory: metrics.downtimeByCategory,
     ngByCategory: metrics.ngByCategory,
     woSummary: metrics.woSummary,
