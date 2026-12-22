@@ -15,7 +15,7 @@ export function DeliveryCard({ data, loading, stockData }) {
     (r) => !hasStock || (stockByModel.get(r.model) || 0) > 0
   );
   const slide = useBoardRowSlideshow(detailRows.length);
-  if (loading || !data || !data.data) {
+  if (loading) {
     return (
       <div className="h-full card p-2 animate-pulse">
         <div className="h-4 w-16 bg-tertiary rounded mb-2" />
@@ -25,6 +25,29 @@ export function DeliveryCard({ data, loading, stockData }) {
           <div className="flex-1 bg-tertiary rounded h-8" />
         </div>
         <div className="flex-1 bg-tertiary rounded" />
+      </div>
+    );
+  }
+  // Delivery bersumber hanya dari app-incl: bila tidak tersedia, tampilkan
+  // status offline yang jujur (bukan skeleton selamanya).
+  if (!data || !data.data) {
+    return (
+      <div className="h-full min-h-0 card p-2 flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between gap-1 mb-1 shrink-0">
+          <div className="flex items-center gap-1.5">
+            <div className="w-5 h-5 rounded bg-accent-blue/20 flex items-center justify-center shrink-0">
+              <svg className="w-3 h-3 text-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <span className="text-xs font-semibold whitespace-nowrap">Delivery</span>
+          </div>
+          <StatusBadge online={false} />
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center text-center gap-1">
+          <p className="text-sm font-bold text-white">Delivery data unavailable</p>
+          <p className="text-[11px] text-gray-400">{data?.error || 'app-incl offline'}</p>
+        </div>
       </div>
     );
   }

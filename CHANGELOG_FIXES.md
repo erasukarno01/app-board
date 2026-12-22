@@ -1,6 +1,18 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #66 - Delivery hanya bersumber dari app-incl (fallback C:\app-do dihapus)
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `server/index.js`, `src/components/DeliveryCard.jsx`, `.env`, `.env.example`, `README.md` |
+| Masalah | Bila app-incl tidak terjangkau, board membaca sales order langsung dari SQLite `C:\app-do\data\production.db` — salinan lama yang bisa berbeda dari data live (485 vs 484 order). |
+| Akar | `readDelivery()` + `DELIVERY_DB_PATH` dipakai di `buildLocalMetrics`. |
+| Fix | `readDelivery()` dan `DELIVERY_DB_PATH` dihapus; jalur fallback menandai Delivery offline (`data:null`, error jelas); kartu Delivery menampilkan state "Delivery data unavailable · app-incl offline" (bukan skeleton selamanya). |
+| Verifikasi | Tidak ada rujukan `app-do`/`DELIVERY_DB_PATH`/`readDelivery` di kode maupun env (hanya catatan historis di README). Live: Delivery tetap dari app-incl, 485 order · 464 selesai · 96%. `node --check` OK, build sukses, service Running. |
+| Pelajaran | Satu kartu = satu sumber kebenaran; fallback diam-diam ke salinan DB lama berisiko menampilkan angka yang berbeda dari sistem resmi. |
+| Log Keyword | Delivery app-incl, hapus fallback app-do, DELIVERY_DB_PATH, offline state, Fix #66 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` + `Restart-Service CentralDashboard-Board`. |
 ### Fix #65 - Kontras teks TV: audit WCAG dan perbaikan warna teks vs container
 | Kolom | Isi |
 |---|---|

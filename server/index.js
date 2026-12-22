@@ -287,30 +287,6 @@ function trySqlite(file, fn, fallback) {
   try { return fn(openSqlite(file)); } catch (e) { console.error('[sqlite]', path.basename(file), e.message); return fallback; }
 }
 
-// ── Sumber: delivery (app-do production.db) ──
-function readDelivery() {
-  const file = process.env.DELIVERY_DB_PATH || 'C:\\app-do\\data\\production.db';
-  return trySqlite(file, (db) => {
-    const counts = db.prepare(`SELECT status, COUNT(*) n, COALESCE(SUM(total_qty_plan),0) plan, COALESCE(SUM(total_qty_actual),0) actual FROM sales_orders GROUP BY status`).all();
-    const total = counts.reduce((s, c) => s + c.n, 0);
-    const pending = (counts.find((c) => c.status === 'PENDING') || {}).n || 0;
-    const partial = (counts.find((c) => c.status === 'PARTIAL') || {}).n || 0;
-    const totalPlan = counts.reduce((s, c) => s + c.plan, 0);
-    const totalActual = counts.reduce((s, c) => s + c.actual, 0);
-    const byDate = db.prepare(`SELECT delivery_date, COUNT(*) order_count, COALESCE(SUM(total_qty_plan),0) plan_qty, COALESCE(SUM(total_qty_actual),0) actual_qty FROM sales_orders GROUP BY delivery_date ORDER BY delivery_date`).all();
-    const today = db.prepare(`SELECT COUNT(DISTINCT b.id) n, COALESCE(SUM(b.qty_scanned),0) units FROM delivery_batches b WHERE b.status='COMPLETED' AND date(b.completed_at)=date('now','localtime')`).get();
-    const week = db.prepare(`SELECT COUNT(DISTINCT b.id) n, COALESCE(SUM(b.qty_scanned),0) units FROM delivery_batches b WHERE b.status='COMPLETED' AND date(b.completed_at)>=date('now','localtime','-6 days')`).get();
-    const byCustomer = db.prepare(`SELECT COALESCE(c.name,'-') customer, COUNT(*) orders FROM sales_orders o LEFT JOIN customers c ON c.id=o.customer_id GROUP BY 1 ORDER BY orders DESC LIMIT 8`).all();
-    const scheduleDetail = db.prepare(`SELECT o.so_number, i.model_code model, o.delivery_date date, i.qty_plan plan, i.qty_actual actual, o.status, COALESCE(c.name,'-') customer, COALESCE(d.name,'-') destination FROM so_items i JOIN sales_orders o ON o.id=i.so_id LEFT JOIN customers c ON c.id=o.customer_id LEFT JOIN customer_destinations d ON d.id=o.destination_id WHERE date(o.delivery_date)=date('now','localtime') ORDER BY o.so_number LIMIT 60`).all();
-    const modelDaily = db.prepare(`SELECT i.model_code model, date(o.delivery_date) date, SUM(i.qty_plan) plan, SUM(i.qty_actual) actual FROM so_items i JOIN sales_orders o ON o.id=i.so_id WHERE date(o.delivery_date)>=date('now','localtime','-7 days') GROUP BY 1,2 ORDER BY 2`).all();
-    const upcomingDemand = db.prepare(`SELECT i.model_code model, date(o.delivery_date) date, SUM(CASE WHEN i.qty_plan>i.qty_actual THEN i.qty_plan-i.qty_actual ELSE 0 END) remaining FROM so_items i JOIN sales_orders o ON o.id=i.so_id WHERE date(o.delivery_date)>=date('now','localtime','-3 days') AND o.status!='COMPLETED' GROUP BY 1,2 ORDER BY 2`).all();
-    return {
-      deliverySummary: { summary: { total_orders: total, pending_count: pending, partial_count: partial, total_plan_qty: totalPlan, total_actual_qty: totalActual }, byDate, byCustomer },
-      productionMetrics: { metrics: { today_deliveries: today.n, today_units: today.units, week_deliveries: week.n, week_units: week.units }, dailyTrend: [], itemMetrics: [], scheduleDetail, modelDaily, upcomingDemand },
-    };
-  }, {});
-}
-
 // ── Sumber: stock FG (app-stock stock_fg.db) ──
 function readStock() {
   const file = process.env.STOCK_DB_PATH || 'C:\\app-stock\\stock_fg.db';
@@ -487,7 +463,6 @@ async function buildLocalMetrics(shift) {
   const rawOee = inclMetrics?.sources?.oee?.data || directOee || { workstations: [] };
   const oeeOnline = Boolean(inclMetrics?.sources?.oee?.online ?? directOee);
   const oeeData = sanitizeOeePayload(rawOee, { shift, dailyTargetFor });
-  const delivery = normalizeDelivery(readDelivery());
   const stockInner = normalizeStock(readStock());
   const fg = inclMetrics?.sources?.fg?.data
     ? inclMetrics.sources.fg.data
@@ -496,7 +471,8 @@ async function buildLocalMetrics(shift) {
   return {
     timestamp: new Date().toISOString(),
     sources: {
-      delivery: { online: true, data: delivery, error: null, updatedAt: new Date().toISOString(), isMock: false },
+      // Delivery TIDAK punya fallback lokal: sumbernya hanya app-incl.
+      delivery: { online: false, data: null, error: 'Delivery hanya tersedia via app-incl', updatedAt: new Date().toISOString(), isMock: false },
       stock: { online: true, data: stockInner, error: null, updatedAt: new Date().toISOString(), isMock: false },
       oee: { online: oeeOnline, data: oeeData, error: oeeOnline ? null : 'OEE offline', updatedAt: new Date().toISOString(), isMock: false },
       fg: { online: !!inclMetrics, data: fg, error: null, updatedAt: new Date().toISOString(), isMock: false },
