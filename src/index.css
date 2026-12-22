@@ -337,13 +337,13 @@ html {
 .curing-gutter-cell { min-height: 0; }
 .curing-r { font-size: 9px; }
 .curing-l { font-size: 7px; }
-.curing-cell { padding: 0 4px; gap: 4px; }
-.curing-tray { font-size: 11px; }
-.curing-wo { font-size: 8px; }
-.curing-model { font-size: 7px; }
-.curing-elapsed { font-size: 10px; padding: 1px 3px; }
-.curing-donut { width: 28px; height: 28px; }
-.curing-pct { font-size: 7px; }
+.curing-cell { padding: 0 5px; gap: 3px; }
+.curing-tray { font-size: 13px; }
+.curing-wo { font-size: 9px; }
+.curing-model { font-size: 8px; }
+.curing-elapsed { font-size: 9px; padding: 1px 3px; }
+.curing-donut { width: 30px; height: 30px; }
+.curing-pct { font-size: 8px; }
 
 /* Kartu curing pendek (mis. 1366x768): ringkas jadi tray + elapsed saja */
 @container (max-height: 380px) {
@@ -408,16 +408,10 @@ html {
   .fg-bin-card { height: 100%; }
   .fg-table-card { height: 100%; }
 
-  /* Curing: ukuran sel mengikuti tinggi viewport (vh) agar proporsional */
+  /* Curing: ukuran tetap (px desain); di TV kanvas diskala seragam. */
   .curing-gutter { width: clamp(20px, 3.3vh, 28px); }
   .curing-r { font-size: clamp(7px, 1.15vh, 10px); }
   .curing-l { font-size: clamp(6px, 0.85vh, 7px); }
-  .curing-tray { font-size: clamp(8px, 1.25vh, 11px); }
-  .curing-wo { font-size: clamp(6px, 0.9vh, 8px); }
-  .curing-model { font-size: clamp(6px, 0.85vh, 7px); }
-  .curing-elapsed { font-size: clamp(6px, 1.1vh, 10px); }
-  .curing-donut { width: clamp(16px, 2.65vh, 28px); height: clamp(16px, 2.65vh, 28px); }
-  .curing-pct { font-size: clamp(5px, 0.8vh, 7px); }
 
   /* OEE donut mengikuti tinggi viewport */
   .ws-donut { width: clamp(52px, 7.2vh, 74px) !important; height: clamp(52px, 7.2vh, 74px) !important; }
@@ -445,6 +439,12 @@ html.tv-scaled .curing-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+/* TV: kanvas di-scale via transform -> jadikan layer sendiri, dan batasi
+   layout/paint tiap kartu agar repaint 10 detik tidak menyentuh seluruh layar. */
+html.tv-scaled .board-root { will-change: transform; }
+html.tv-scaled .card,
+html.tv-scaled .ws-card,
+html.tv-scaled .curing-card { contain: layout paint; }
 html.tv-scaled .animate-pulse,
 html.tv-scaled .animate-ping {
   animation: none !important;
@@ -455,3 +455,16 @@ html.tv-scaled * {
 html.tv-scaled .text-\[8px\] { font-size: 9px; }
 html.tv-scaled .text-\[9px\] { font-size: 10px; }
 html.tv-scaled .text-\[10px\] { font-size: 11px; }
+
+/* TV tema gelap: naikkan abu-abu label agar terbaca dari jarak tonton.
+   (Tema terang sudah punya remap AA sendiri.) */
+html.tv-scaled[data-theme="dark"] .text-gray-500 { color: #9ca3af; }
+html.tv-scaled[data-theme="dark"] .text-gray-400 { color: #cbd5e1; }
+html.tv-scaled[data-theme="dark"] .text-red-400 { color: #fca5a5; }
+html.tv-scaled[data-theme="dark"] .text-green-400 { color: #86efac; }
+html.tv-scaled[data-theme="dark"] .text-emerald-400 { color: #6ee7b7; }
+html.tv-scaled[data-theme="dark"] .text-amber-400,
+html.tv-scaled[data-theme="dark"] .text-yellow-400 { color: #fcd34d; }
+html.tv-scaled[data-theme="dark"] .text-blue-400 { color: #93c5fd; }
+html.tv-scaled[data-theme="dark"] .text-orange-400 { color: #fdba74; }
+html.tv-scaled[data-theme="dark"] .text-cyan-400 { color: #67e8f9; }

@@ -143,7 +143,8 @@ export function CuringPuCard({ rackSource, loading }) {
                           const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
                           return `${h}h${String(m).padStart(2, '0')}`;
                         };
-                        const elapsedLabel = pct >= 100 ? 'Ready' : fmtShort(elapsed);
+                        // 'OK' agar tidak terpotong di sel sempit (detail di tooltip).
+                        const elapsedLabel = pct >= 100 ? 'OK' : fmtShort(elapsed);
                         const offset = circ * (1 - pct / 100);
                         return (
                           <div
@@ -152,15 +153,14 @@ export function CuringPuCard({ rackSource, loading }) {
                             style={{ background: bg, borderColor: bd }}
                             title={`${key} — ${e.trayId} — ${pct.toFixed(0)}% — ${e.wo_full || ''} — ${e.model || ''} — ${e.operator || ''} — ${fmtShort(elapsed)}/${standardHours}h`}
                           >
-                            {/* Kiri: tray + WO */}
+                            {/* Kiri: jig + WO (model/operator di tooltip) */}
                             <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-center">
                               <span className="curing-tray font-black leading-none truncate" style={{ color }}>{trayShort || '—'}</span>
-                              <span className="curing-wo leading-none truncate text-gray-300">…{woShort || '—'}</span>
+                              <span className="curing-wo leading-none truncate text-gray-300">{woShort || '—'}</span>
                             </div>
-                            {/* Tengah: model + elapsed */}
-                            <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-center text-center gap-0.5">
-                              <span className="curing-model leading-none truncate text-gray-400">{e.model || '—'}</span>
-                              <span className={`curing-elapsed leading-none truncate rounded border font-black ${elapsedLabel === 'Ready' ? '' : 'curing-elapsed-run'}`} style={{ color, background: fill + '1a', borderColor: fill + '33' }}>{elapsedLabel}</span>
+                            {/* Tengah: elapsed (teks pendek, tanpa truncate) */}
+                            <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-center items-center">
+                              <span className={`curing-elapsed leading-none whitespace-nowrap rounded border font-black ${pct >= 100 ? '' : 'curing-elapsed-run'}`} style={{ color, background: fill + '1a', borderColor: fill + '33' }}>{elapsedLabel}</span>
                             </div>
                             {/* Kanan: donut % */}
                             <div className="curing-donut shrink-0 relative flex items-center justify-center">

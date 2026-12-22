@@ -110,11 +110,13 @@ export function pctColor(pct, theme) {
     if (pct >= 25) return '#7c2d12';
     return '#991b1b';
   }
-  if (pct >= 100) return '#22c55e';
-  if (pct >= 75) return '#10b981';
-  if (pct >= 50) return '#f59e0b';
-  if (pct >= 25) return '#f97316';
-  return '#ef4444';
+  // Varian 300-level agar teks terbaca dari jarak tonton TV di atas tint gelap
+  // sel curing (donut/garis tetap memakai palet 500-level lewat pctFillColor).
+  if (pct >= 100) return '#86efac';
+  if (pct >= 75) return '#6ee7b7';
+  if (pct >= 50) return '#fcd34d';
+  if (pct >= 25) return '#fdba74';
+  return '#fca5a5';
 }
 
 export function pctFillColor(pct) {

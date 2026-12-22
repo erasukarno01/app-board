@@ -1,6 +1,30 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #65 - Kontras teks TV: audit WCAG dan perbaikan warna teks vs container
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/theme.js`, `src/index.css`, `src/components/ModelValueTable.jsx`, `check-tv-contrast.mjs` (baru) |
+| Masalah | Beberapa teks sulit terbaca dari jarak tonton TV: placeholder abu-abu 3,12:1, badge/angka curing merah 3,26–3,64:1, oranye 4,20:1, hijau 4,62:1, label chart berwarna 5,25–5,37:1. |
+| Akar | Teks memakai hue grafis 500-level di atas tint status gelap; placeholder `text-gray-500`; `readableColor` hanya menjamin 4,5:1; campuran `vh` clamp di sel curing. |
+| Fix | (1) `pctColor` (teks curing) memakai varian 300-level; `pctFillColor` (donut/garis) tetap 500-level. (2) Layer TV tema gelap: `gray-500→#9ca3af`, `gray-400→#cbd5e1`, aksen `*-400→*-300`. (3) Label `ModelValueTable` di dark dijaga ≥7:1. (4) `text-gray-500` di komponen diganti `text-gray-400` (konvensi Fix #5) sehingga placeholder juga lolos AA di desktop. (5) Skrip audit `check-tv-contrast.mjs` (Playwright, hitung rasio WCAG efektif bg bertumpuk, exit 1 bila ada <4,5:1 di TV). (6) Efek TV: `will-change: transform` pada kanvas + `contain: layout paint` per kartu agar repaint poll 10 detik tidak menyentuh seluruh layar. |
+| Verifikasi | `check-tv-contrast.mjs` exit 0. TV 960×540: **0 kelompok teks di bawah AA**; di bawah AAA tinggal 3 (terendah 5,00:1 NG merah kecil, 5,94 placeholder). Desktop 1920: **0 di bawah AA** (sebelumnya 2, terendah 3,12). 0 error konsol. Catatan resolusi TV: fullscreen `960×540 × dpr 2 = 1920×1080` piksel perangkat; angka windowed `4800×2170` adalah artefak zoom browser TV, bukan resolusi panel. UI DOM/SVG tetap tajam di resolusi berapa pun. |
+| Pelajaran | Hue 500-level aman untuk grafik, tidak untuk teks di atas tint; target TV sebaiknya AAA (7:1) untuk info penting, dan audit kontras otomatis lebih dapat dipercaya daripada perkiraan mata. |
+| Log Keyword | kontras TV, audit WCAG, text vs container, pctColor 300, gray-400 cbd5e1, text-gray-500 dihapus, will-change transform, contain layout paint, check-tv-contrast, Fix #65 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
+### Fix #64 - CURING PU lebih terbaca: badge tidak terpotong, ukuran teks sel dinaikkan
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/components/CuringPuCard.jsx`, `src/index.css` |
+| Masalah | Di sel curing (115×34px): badge elapsed **"Ready" terpotong** (clipped), model 7px praktis tak terbaca, WO tampil `…036` (ellipsis), dan ukuran teks kecil.
+| Akar | Kolom tengah memuat model + badge elapsed dalam lebar sempit; nomor jig/WO memakai 2–3 digit dengan prefiks `…`; clamp `vh` di blok fill menimpa ukuran desain (cap 11px tray, 28px donut). |
+| Fix | (1) Label siap = `OK` (detail di tooltip), badge tanpa truncate + `whitespace-nowrap`. (2) Model/operator dihapus dari sel (tetap di tooltip), kolom kiri jadi jig+WO. (3) WO tampil `036` tanpa `…`. (4) Ukuran desain: jig 13px, WO 9px, elapsed 9px, donut 30px, % 8px, padding sel 5px. (5) Clamp curing tray/wo/model/elapsed/donut/pct di blok fill dihapus agar ukuran desain dipakai (kanvas TV diskala seragam). |
+| Verifikasi | DOM 1920: spans `01` 13px, `036` 9px, `OK` 9px, `100%` 8px, **0 clipped**, 0 sel overflow, 0 error konsol. TV 960 (skala 0,5): ukuran desain sama, 0 overflow. Data tetap cocok dengan DB Keeping (40 jig, 21 proses, 19 siap, 1.680 Nos). |
+| Pelajaran | Di sel sempit, teks status harus pendek dan tidak boleh `truncate`; informasi sekunder dipindah ke tooltip daripada diperkecil sampai tak terbaca. Ukuran `vh` tidak bermakna di kanvas yang diskala seragam. |
+| Log Keyword | CURING PU readable, Ready terpotong, badge OK, model tooltip, ukuran sel curing, Fix #64 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
 ### Fix #63 - Optimasi tampilan TV: tajam, ringan, label lebih terbaca
 | Kolom | Isi |
 |---|---|

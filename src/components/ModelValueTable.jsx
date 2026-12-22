@@ -22,7 +22,7 @@ export function ModelValueTable({ rows, mode = 'pair', compact = false, lead, tr
             <tr key={r.key}>
               <td
                 className="model-value-name pr-1 truncate align-middle"
-                style={{ color: readableColor(r.color || '#3b82f6', theme), ...leadStyle }}
+                style={{ color: readableColor(r.color || '#3b82f6', theme, theme === 'dark' ? 7 : 4.5), ...leadStyle }}
               >
                 <span className="inline-block w-1 h-1 rounded-full mr-1 align-middle" style={{ backgroundColor: r.color || '#3b82f6' }} />
                 <b>{r.label}</b>
@@ -34,7 +34,7 @@ export function ModelValueTable({ rows, mode = 'pair', compact = false, lead, tr
                   <td key={i} className="model-value-cell align-middle">
                     <div className="model-value-pill bg-white/5">
                       {s === 0 && l === 0 ? (
-                        <span className="text-gray-500">-</span>
+                        <span className="text-gray-400">-</span>
                       ) : mode === 'pair' ? (
                         <>
                           <b className="text-white">{compact ? Math.round(s) : fmt(s)}</b>

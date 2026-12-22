@@ -36,7 +36,7 @@ function NavItem({ index, label, sub, icon, active, onClick }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-semibold leading-tight truncate">{label}</span>
-        {sub && <span className="block text-[9px] text-gray-500 leading-tight truncate">{sub}</span>}
+        {sub && <span className="block text-[9px] text-gray-400 leading-tight truncate">{sub}</span>}
       </span>
       <span className={`text-[9px] font-mono ${active ? 'text-accent-green' : 'text-gray-600'}`}>{String(index + 1).padStart(2, '0')}</span>
     </button>
@@ -58,13 +58,13 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
         </div>
         <div className="min-w-0">
           <p className="text-[11px] font-bold leading-tight truncate">Central Dashboard</p>
-          <p className="text-[9px] text-gray-500 leading-tight">shopfloor TV board</p>
+          <p className="text-[9px] text-gray-400 leading-tight">shopfloor TV board</p>
         </div>
       </div>
 
       {/* Navigasi halaman */}
       <nav className="relative flex flex-col gap-1 p-2 shrink-0">
-        <p className="px-1 pb-1 text-[8px] font-semibold tracking-[.15em] text-gray-500">HALAMAN</p>
+        <p className="px-1 pb-1 text-[8px] font-semibold tracking-[.15em] text-gray-400">HALAMAN</p>
         {pages.map((p, i) => (
           <NavItem key={p.id} index={i} label={p.label} sub={p.sub} icon={p.icon} active={page === i} onClick={() => goPage(i)} />
         ))}
@@ -74,7 +74,7 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
 
       {/* Kontrol auto-slide */}
       <div className="relative p-2 flex flex-col gap-2 shrink-0">
-        <p className="px-1 text-[8px] font-semibold tracking-[.15em] text-gray-500">AUTO SLIDE</p>
+        <p className="px-1 text-[8px] font-semibold tracking-[.15em] text-gray-400">AUTO SLIDE</p>
         <button
           onClick={() => setPaused(!paused)}
           className={`w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border transition-colors ${
@@ -86,10 +86,10 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
         >
           <Icon path={paused ? ICONS.play : ICONS.pause} className="w-3.5 h-3.5" />
           <span className="text-[11px] font-semibold">{paused ? 'Dijeda' : 'Berjalan'}</span>
-          <span className="ml-auto text-[9px] font-mono text-gray-500">{seconds}s</span>
+          <span className="ml-auto text-[9px] font-mono text-gray-400">{seconds}s</span>
         </button>
         <label className="flex items-center gap-2 px-1">
-          <Icon path={ICONS.clock} className="w-3.5 h-3.5 text-gray-500" />
+          <Icon path={ICONS.clock} className="w-3.5 h-3.5 text-gray-400" />
           <span className="text-[10px] text-gray-400">Durasi</span>
           <select
             value={seconds}
@@ -109,8 +109,8 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
 
       {/* Hint + versi */}
       <div className="relative p-3 border-t border-white/10 shrink-0 space-y-1">
-        <p className="text-[9px] text-gray-500"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">F</kbd> fullscreen</p>
-        <p className="text-[9px] text-gray-500"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">←</kbd> <kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">→</kbd> pindah halaman</p>
+        <p className="text-[9px] text-gray-400"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">F</kbd> fullscreen</p>
+        <p className="text-[9px] text-gray-400"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">←</kbd> <kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">→</kbd> pindah halaman</p>
         <p className="text-[9px] text-gray-600 pt-1">v1.0</p>
       </div>
     </aside>

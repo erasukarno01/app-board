@@ -193,7 +193,7 @@ function HourlyChart({ hourlyData, shift, dailyTarget, hourTargets, stale }) {
         {rows.map((h, i) => (
           <div
             key={`a-${i}`}
-            className={`flex-1 text-center text-[9px] font-bold leading-none py-0.5 rounded ${h.missing ? 'bg-white/5 text-gray-500' : 'bg-green-500/15 text-white'}`}
+            className={`flex-1 text-center text-[9px] font-bold leading-none py-0.5 rounded ${h.missing ? 'bg-white/5 text-gray-400' : 'bg-green-500/15 text-white'}`}
             title={h.missing ? `${h.hour}: tidak ada record` : `${h.hour}: ${h.output} pcs`}
           >
             {h.missing ? '—' : h.output}
@@ -202,7 +202,7 @@ function HourlyChart({ hourlyData, shift, dailyTarget, hourTargets, stale }) {
       </div>
       <div className="flex gap-1.5 shrink-0">
         {rows.map((h, i) => (
-          <div key={`t-${i}`} className={`flex-1 text-center text-[9px] leading-none py-0.5 rounded ${h.hourTarget == null ? 'text-gray-500' : 'bg-amber-500/15 text-amber-300'}`} title={h.hourTarget == null ? `${h.hour}: target shift lain` : `Target ${h.hour}: ${h.hourTarget} pcs`}>{h.hourTarget == null ? '·' : h.hourTarget}</div>
+          <div key={`t-${i}`} className={`flex-1 text-center text-[9px] leading-none py-0.5 rounded ${h.hourTarget == null ? 'text-gray-400' : 'bg-amber-500/15 text-amber-300'}`} title={h.hourTarget == null ? `${h.hour}: target shift lain` : `Target ${h.hour}: ${h.hourTarget} pcs`}>{h.hourTarget == null ? '·' : h.hourTarget}</div>
         ))}
       </div>
       {rows.some((h) => (h.ng || 0) > 0) && (
