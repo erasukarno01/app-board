@@ -1,7 +1,7 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useTheme } from '../hooks/useTheme';
-import { chartColors } from '../theme';
+import { chartColors, modelColorMapFor } from '../theme';
 import { fmtK } from '../format';
 import { ModelValueTable } from './ModelValueTable';
 import { AxisDateTick } from './AxisDateTick';
@@ -35,12 +35,13 @@ export function lastNDates(n, todayStr) {
   return out;
 }
 
-// Warna per model: utamakan warna produk (products.color) agar konsisten antar kartu.
+// Warna per model: palet standar (model master app-incl didahulukan) agar
+// model yang sama berwarna sama di Stock, Delivery, dan Coverage.
 export function modelColorMap(models, stockOverview) {
-  const byModel = new Map((stockOverview || []).map((o) => [o.model, o.color]));
+  const standard = modelColorMapFor((stockOverview || []).map((o) => o.model), models || []);
   const map = {};
-  models.forEach((m, i) => {
-    map[m] = byModel.get(m) || FALLBACK[i % FALLBACK.length];
+  (models || []).forEach((m, i) => {
+    map[m] = standard.get(m) || FALLBACK[i % FALLBACK.length];
   });
   return map;
 }
@@ -98,6 +99,7 @@ export function ModelStackChart({
   lightLabel = 'Out',
   dates,
   tickInterval,
+  totalLabel = null,
 }) {
   const theme = useTheme();
   const cc = chartColors(theme);
@@ -185,6 +187,7 @@ export function ModelStackChart({
         compact={data.length > 8}
         lead={44}
         trail={2}
+        totalLabel={totalLabel}
       />
       <StackLegend models={modelList} colors={colors || {}} solidLabel={solidLabel} lightLabel={lightLabel} cc={cc} />
     </div>

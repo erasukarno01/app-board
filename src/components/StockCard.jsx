@@ -5,6 +5,7 @@ import { ProgressBar } from './ProgressBar';
 import { calcCoverage, fmtDDMMM, statusOf, COVER_MIN_DATES, COVER_WARN_DATES } from './CoverageCard';
 import { ModelStackChart, modelColorMap, lastNDates, todayLocalDate } from './ModelStackChart';
 import { useBoardRowSlideshow, SlideDots } from '../hooks/useRowSlideshow.jsx';
+import { modelColorMapFor } from '../theme';
 
 // Chart Flow 7 hari: batang bertumpuk per Model (IN solid, OUT light).
 function WeeklyFlowChart({ modelDaily, models, colors }) {
@@ -22,6 +23,7 @@ function WeeklyFlowChart({ modelDaily, models, colors }) {
       lightLabel="OUT"
       dates={dates}
       tickInterval={0}
+      totalLabel="Total"
     />
   );
 }
@@ -72,6 +74,8 @@ export function StockCard({ data, loading, deliveryData, meta }) {
 
   const s = data.data;
   const overview = s.stockOverview || [];
+  // Warna standar per model (konsisten dengan Delivery & Coverage).
+  const colorOf = modelColorMapFor(overview.map((o) => o.model));
   // Tabel per model hanya menampilkan model dengan stok > 0.
   const modelRows = stockRows;
   const maxStock = overview.reduce((sum, item) => sum + (item.max_stock || 0), 0) || 20000;
@@ -160,7 +164,7 @@ export function StockCard({ data, loading, deliveryData, meta }) {
                 return (
                   <tr key={idx} className="border-t border-white/5">
                     <td className="py-0.5 pr-2">
-                      <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ backgroundColor: item.color || '#3b82f6' }} />
+                      <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ backgroundColor: colorOf.get(item.model) || item.color || '#3b82f6' }} />
                       <b className="text-white text-xs">{item.model}</b>
                     </td>
                     <td className="py-0.5 pr-2 text-gray-400 truncate max-w-[140px] text-[11px] stock-part">{item.part_name || ''}</td>

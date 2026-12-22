@@ -52,6 +52,23 @@ export const THEMES = {  dark: {
   },
 };
 
+// Palet standar model: hue berbeda dan kontras satu sama lain, dipakai
+// konsisten di kartu Stock, Delivery, dan Coverage. Urutan mengikuti daftar
+// model app-incl yang diurutkan, jadi satu model = satu warna di semua kartu.
+export const MODEL_PALETTE = [
+  '#00f2fe', '#a78bfa', '#f472b6', '#22c55e', '#f59e0b',
+  '#3b82f6', '#2dd4bf', '#fb7185', '#a3e635', '#818cf8',
+];
+
+// Peta model -> warna standar. Model dari `baseModels` (master app-incl)
+// didahulukan agar stabil, model lain ditambahkan setelahnya.
+export function modelColorMapFor(baseModels = [], extraModels = []) {
+  const base = [...new Set(baseModels.filter(Boolean))].sort();
+  const extra = [...new Set(extraModels.filter(Boolean).filter((m) => !base.includes(m)))].sort();
+  const ordered = [...base, ...extra];
+  return new Map(ordered.map((m, i) => [m, MODEL_PALETTE[i % MODEL_PALETTE.length]]));
+}
+
 // Warna SERI chart (garis/batang/donut) — SENGAJA sama di kedua tema
 // mengikuti palet dark mode. Teks label TIDAK boleh memakai ini di atas
 // kartu terang; pakai varian *Text di bawah agar tetap lolos AA.

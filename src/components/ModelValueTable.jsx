@@ -10,10 +10,11 @@ const fmt = (v) => Number(v || 0).toLocaleString();
 // mode: 'pair' (solid/light, mis. IN/OUT) atau 'single' (satu angka).
 // lead/trail: lebar kolom kiri & kanan (px) agar kolom tanggal sejajar dengan
 // bar chart di atasnya (lead = lebar area Y axis + margin chart).
-export function ModelValueTable({ rows, mode = 'pair', compact = false, lead, trail = 0 }) {
+export function ModelValueTable({ rows, mode = 'pair', compact = false, lead, trail = 0, totalLabel = null }) {
   const theme = useTheme();
   if (!rows || rows.length === 0) return null;
   const leadStyle = lead ? { width: lead, maxWidth: lead } : undefined;
+  const colCount = rows[0]?.values?.length || 0;
   return (
     <div className="w-full shrink-0 mt-0.5 model-value-wrap" style={trail ? { paddingRight: trail } : undefined}>
       <table className="w-full table-fixed border-collapse model-value-table">
@@ -49,6 +50,23 @@ export function ModelValueTable({ rows, mode = 'pair', compact = false, lead, tr
               })}
             </tr>
           ))}
+          {totalLabel && (
+            <tr className="border-t border-white/10">
+              <td className="model-value-name pr-1 truncate align-middle text-gray-300" style={leadStyle}><b>{totalLabel}</b></td>
+              {Array.from({ length: colCount }, (_, i) => {
+                const s = rows.reduce((a, r) => a + (Number(r.values?.[i]?.solid) || 0), 0);
+                const l = rows.reduce((a, r) => a + (Number(r.values?.[i]?.light) || 0), 0);
+                return (
+                  <td key={i} className="model-value-cell align-middle">
+                    <div className="model-value-pill bg-white/5">
+                      <b className="text-white">{compact ? Math.round(s) : fmt(s)}</b>
+                      {mode === 'pair' && l > 0 && <span className="mv-light text-gray-400">/{compact ? Math.round(l) : fmt(l)}</span>}
+                    </div>
+                  </td>
+                );
+              })}
+            </tr>
+          )}
         </tbody>
       </table>
     </div>

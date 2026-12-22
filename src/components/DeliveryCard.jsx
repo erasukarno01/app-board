@@ -170,6 +170,7 @@ export function DeliveryCard({ data, loading, stockData }) {
               colors={colors}
               solidLabel="Actual"
               lightLabel="Plan"
+              totalLabel="Total"
             />
           );
         })()}

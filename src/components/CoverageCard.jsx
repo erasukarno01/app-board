@@ -5,7 +5,7 @@ import { ProgressBar } from './ProgressBar';
 import { ChartTabs } from './DeliveryCard';
 import { useBoardRowSlideshow, SlideDots } from '../hooks/useRowSlideshow.jsx';
 import { useTheme } from '../hooks/useTheme';
-import { chartColors } from '../theme';
+import { chartColors, modelColorMapFor } from '../theme';
 import { fmtK } from '../format';
 import { ModelValueTable } from './ModelValueTable';
 import { AxisDateTick } from './AxisDateTick';
@@ -308,9 +308,12 @@ export function CoverageCard({ stockData, deliveryData, loading, meta }) {
   for (const model of demandByModel.keys()) {
     if (!overviewByModel.has(model)) overviewByModel.set(model, { model, current_pcs: 0, color: '#64748b' });
   }
+  // Warna standar per model (konsisten dengan Stock & Delivery): master
+  // app-incl didahulukan, model demand-only ditambahkan setelahnya.
+  const colorOf = modelColorMapFor(overview.map((o) => o.model), [...demandByModel.keys()]);
   const perModel = [...overviewByModel.values()].map((item) => {
     const cov = calcCoverage(item.current_pcs || 0, demandByModel.get(item.model) || []);
-    return { model: item.model, color: item.color, stock: item.current_pcs || 0, ...cov, status: statusOf(cov, okDays, warnDays) };
+    return { model: item.model, color: colorOf.get(item.model) || item.color, stock: item.current_pcs || 0, ...cov, status: statusOf(cov, okDays, warnDays) };
   });
   const tableRows = perModel.filter((m) => m.stock > 0 || m.totalDemand > 0);
   const shownModels = tableRows.slice(slide.start, slide.start + slide.rowsPerSlide);

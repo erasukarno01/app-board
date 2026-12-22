@@ -1,6 +1,30 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #69 - Palet warna standar per model (kontras antar model) untuk Stock, Delivery, Coverage
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/theme.js`, `src/components/ModelStackChart.jsx`, `src/components/StockCard.jsx`, `src/components/CoverageCard.jsx` |
+| Masalah | Warna model berasal dari `products.color` di DB sehingga bisa mirip satu sama lain; sulit membedakan model di kartu Stock/Delivery/Coverage.
+| Akar | Setiap kartu memakai warna DB apa adanya; tidak ada palet baku yang menjamin hue berbeda dan konsisten antar kartu.
+| Fix | `MODEL_PALETTE` (10 hue kontras) + `modelColorMapFor(baseModels, extraModels)`: model master app-incl diurutkan lalu diberi warna palet secara stabil; dipakai di dot tabel Stock, `modelColorMap` chart (Delivery & Stock flow), dan `perModel` Coverage. Warna tetap untuk grafis (dot/batang), label teks tetap memakai `readableColor`.
+| Verifikasi | DOM 1920: BKJ-00 `rgb(0,242,254)`, D52-03 `rgb(244,114,182)`, D52-04 `rgb(34,197,94)` — identik di Stock dan Coverage; batang Delivery memakai warna yang sama. 0 error konsol. 6 model app-incl mendapat 6 hue berbeda (3 model stok 0 tetap terpetakan).
+| Pelajaran | Identitas visual model sebaiknya berasal dari palet baku terpusat yang diurutkan stabil, bukan dari nilai warna bebas per baris DB, agar konsisten lintas halaman.
+| Log Keyword | warna model, palet standar, kontras antar model, MODEL_PALETTE, modelColorMapFor, Stock Delivery Coverage, Fix #69 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
+### Fix #68 - Baris Total di tabel nilai chart Stock & Delivery
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/components/ModelValueTable.jsx`, `src/components/ModelStackChart.jsx`, `src/components/StockCard.jsx`, `src/components/DeliveryCard.jsx` |
+| Masalah | Tabel nilai per tanggal di bawah chart Stock (7-day Flow) dan Delivery (Schedule per model) tidak punya baris total. |
+| Akar | `ModelValueTable` hanya merender satu baris per model. |
+| Fix | Prop `totalLabel`: baris tambahan menjumlahkan tiap kolom (solid dan light), diteruskan lewat `ModelStackChart`. Diaktifkan `Total` di StockCard dan DeliveryCard; Coverage tidak diubah (sudah punya baris Total eksplisit). |
+| Verifikasi | DOM 1920: Stock `Total 850/3.100` = jumlah kolom model; Delivery `Total 5.950/5.950`, `0/2.700`, … = jumlah kolom; 0 error konsol. |
+| Pelajaran | Tabel nilai di bawah chart sebaiknya punya baris total agar pembaca tidak menjumlah manual. |
+| Log Keyword | baris total, ModelValueTable, totalLabel, Stock, Delivery, Fix #68 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
 ### Fix #67 - Stock juga hanya dari app-incl (fallback C:\app-stock dihapus); Coverage ikut otomatis
 | Kolom | Isi |
 |---|---|
