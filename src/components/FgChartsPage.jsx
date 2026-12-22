@@ -200,7 +200,7 @@ function MaterialProjectionTable({ materials, cc }) {
     <div className="fg-table-card card px-2 py-1 flex flex-col overflow-hidden min-h-0">
       <div className="flex items-center gap-2 mb-0.5 shrink-0">
         <span className="text-[11px] font-semibold">Material Projection</span>
-        <span className="text-[9px] text-gray-400">Need dari pending sales order · stock &amp; coverage real-time{(materials || []).length > 6 ? ` · showing 6 of ${(materials || []).length} materials (need terbesar)` : ''}</span>
+        <span className="text-[9px] text-gray-400">Need from pending sales orders · stock &amp; coverage real-time{(materials || []).length > 6 ? ` · showing 6 of ${(materials || []).length} materials (largest need)` : ''}</span>
       </div>
       <div className="flex-1 min-h-0 overflow-hidden">
         <table className="w-full text-[10px] leading-tight">

@@ -1,6 +1,18 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #71 - Seluruh teks UI berbahasa Inggris
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/App.jsx`, `src/ReportsPage.jsx`, `src/components/FgChartsPage.jsx`, `src/components/CoverageCard.jsx`, `src/components/SidePanel.jsx`, `src/components/OeeCard.jsx`, `src/hooks/useRowSlideshow.jsx`, `server/index.js` |
+| Masalah | Beberapa teks UI masih Indonesia: `DIJEDA`, “Ganti ke tema…”, “Durasi tiap halaman”, “Gagal memuat laporan”, “hourly basi…”, tooltip WO, “Need dari…”, pesan offline server, dll. |
+| Akar | Teks campuran ID/EN dari iterasi sebelumnya. |
+| Fix | Semua string yang tampil diterjemahkan ke Inggris (kontrol slide/tema, badge & tooltip OeeCard, pesan Reports, header FgCharts, tooltip Coverage/SidePanel/slideshow, pesan offline server). Komentar kode tidak diubah. |
+| Verifikasi | Pemindaian DOM otomatis (board, Material Monitor, Reports, tab Work Orders) untuk kata Indonesia: **0 temuan**, 0 error konsol; build sukses, service direstart. |
+| Pelajaran | Standar bahasa UI harus konsisten di semua lapisan, termasuk tooltip dan pesan error dari server. |
+| Log Keyword | English UI, bahasa Inggris, DIJEDA, Gagal memuat laporan, tooltip, pesan offline, Fix #71 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` + `Restart-Service CentralDashboard-Board`. |
 ### Fix #70 - Pembeda IN/OUT & Actual/Plan tidak lagi bergantung warna: seri "light" jadi pola garis (hatch)
 | Kolom | Isi |
 |---|---|

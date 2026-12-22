@@ -50,7 +50,7 @@ export function useBoardRowSlideshow(total = 0, intervalMs = 5000) {
 export function SlideDots({ slide }) {
   if (slide.pages <= 1) return null;
   return (
-    <span className="flex items-center gap-1 shrink-0" title="Baris bergilir otomatis · jeda saat kursor di tabel">
+    <span className="flex items-center gap-1 shrink-0" title="Rows rotate automatically · paused while hovering the table">
       {Array.from({ length: slide.pages }, (_, i) => (
         <button
           key={i}

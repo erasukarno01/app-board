@@ -164,7 +164,7 @@ function HourlyChart({ hourlyData, shift, dailyTarget, hourTargets, stale }) {
   return (
     <div className="w-full flex-1 min-h-0 flex flex-col">
       <div className="flex items-center justify-between gap-2 text-xs text-gray-300 mb-1 shrink-0">
-        <span>Hourly output vs target (pcs){stale ? <span className="text-amber-300"> · hourly basi (hari sebelumnya) diabaikan</span> : ''}</span>
+        <span>Hourly output vs target (pcs){stale ? <span className="text-amber-300"> · stale hourly (previous day) ignored</span> : ''}</span>
         <span className="flex items-center gap-2 text-[10px] text-gray-400">
           <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-green-500/80" />Actual</span>
           <span className="flex items-center gap-1"><span className="w-3 border-t-[3px] border-dashed border-amber-300" />Target</span>
@@ -194,7 +194,7 @@ function HourlyChart({ hourlyData, shift, dailyTarget, hourTargets, stale }) {
           <div
             key={`a-${i}`}
             className={`flex-1 text-center text-[9px] font-bold leading-none py-0.5 rounded ${h.missing ? 'bg-white/5 text-gray-400' : 'bg-green-500/15 text-white'}`}
-            title={h.missing ? `${h.hour}: tidak ada record` : `${h.hour}: ${h.output} pcs`}
+            title={h.missing ? `${h.hour}: no record` : `${h.hour}: ${h.output} pcs`}
           >
             {h.missing ? '—' : h.output}
           </div>
@@ -474,11 +474,11 @@ export function WorkstationCard({ data, loading, isError, error, onRetry, label,
   // Status WO ditampilkan eksplisit: completed tidak lagi tampil seolah berjalan.
   const woStatus = String(wo?.status || (wo?.endedAt ? 'completed' : '')).toLowerCase();
   const woStatusInfo = woStatus === 'completed'
-    ? { text: 'WO COMPLETED', cls: 'bg-gray-500/20 text-gray-300', title: `WO selesai${wo?.endedAt ? ` ${new Date(wo.endedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''} · menunggu WO berikutnya` }
+    ? { text: 'WO COMPLETED', cls: 'bg-gray-500/20 text-gray-300', title: `WO completed${wo?.endedAt ? ` ${new Date(wo.endedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''} · waiting for next WO` }
     : woStatus === 'paused'
-      ? { text: 'PAUSED', cls: 'bg-yellow-500/20 text-yellow-400', title: 'Work order dijeda' }
+      ? { text: 'PAUSED', cls: 'bg-yellow-500/20 text-yellow-400', title: 'Work order paused' }
       : woStatus === 'active'
-        ? { text: 'RUNNING', cls: 'bg-green-500/20 text-green-400', title: 'Work order berjalan' }
+        ? { text: 'RUNNING', cls: 'bg-green-500/20 text-green-400', title: 'Work order running' }
         : null;
   // Qty planning WO selalu ditampilkan ringkas (tanpa persen kedua).
   const planQty = Number(wo?.planQty ?? 0);
@@ -504,10 +504,10 @@ export function WorkstationCard({ data, loading, isError, error, onRetry, label,
   return (
     <div className="ws-card w-full h-full min-h-0 flex flex-col bg-tertiary rounded-xl overflow-hidden p-2">
       {/* Header + subtitle digabung satu baris agar chart lebih tinggi. */}
-      <div className="flex items-center gap-1.5 shrink-0 w-full min-w-0"><span className={`w-2.5 h-2.5 rounded-full shrink-0 ${ws.isSnapshot ? 'bg-gray-500' : ws.isOnline ? 'bg-green-500' : 'bg-red-500'}`} /><span className="text-sm font-bold text-white truncate shrink-0">{wsName}</span><span className="text-[9px] text-gray-400 truncate flex-1 min-w-0">{ws.workstationId || ''}{ws.location ? ` · ${ws.location}` : ''}{lastSeen ? ` · seen ${lastSeen}` : ''}</span>{staleSeen ? <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 whitespace-nowrap" title={`Data terakhir ${lastSeen} — workstation offline, angka di kartu adalah data terakhir yang diterima`}>DATA {seenDay.toUpperCase()} {seenTime} · OFFLINE</span> : ws.isSnapshot ? <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-500/20 text-gray-300 whitespace-nowrap">Complete · previous data</span> : woStatusInfo ? <span className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${woStatusInfo.cls}`} title={woStatusInfo.title}>{woStatusInfo.text}</span> : <span className="ml-auto text-[10px] text-gray-400 whitespace-nowrap">{ws.status || ''}</span>}</div>
+      <div className="flex items-center gap-1.5 shrink-0 w-full min-w-0"><span className={`w-2.5 h-2.5 rounded-full shrink-0 ${ws.isSnapshot ? 'bg-gray-500' : ws.isOnline ? 'bg-green-500' : 'bg-red-500'}`} /><span className="text-sm font-bold text-white truncate shrink-0">{wsName}</span><span className="text-[9px] text-gray-400 truncate flex-1 min-w-0">{ws.workstationId || ''}{ws.location ? ` · ${ws.location}` : ''}{lastSeen ? ` · seen ${lastSeen}` : ''}</span>{staleSeen ? <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 whitespace-nowrap" title={`Last data ${lastSeen} — workstation offline, card shows the last received data`}>DATA {seenDay.toUpperCase()} {seenTime} · OFFLINE</span> : ws.isSnapshot ? <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-500/20 text-gray-300 whitespace-nowrap">Complete · previous data</span> : woStatusInfo ? <span className={`ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap ${woStatusInfo.cls}`} title={woStatusInfo.title}>{woStatusInfo.text}</span> : <span className="ml-auto text-[10px] text-gray-400 whitespace-nowrap">{ws.status || ''}</span>}</div>
       {wo?.woNumber ? (
         <>
-          <div className="flex items-baseline gap-1.5 sm:gap-2 mb-0.5 shrink-0 min-w-0" title="Actual / target harian">
+          <div className="flex items-baseline gap-1.5 sm:gap-2 mb-0.5 shrink-0 min-w-0" title="Actual / daily target">
             <span className="text-[10px] text-gray-400 truncate flex-1 min-w-0">{wo.woNumber} · {wo.productCode}{wo.model ? ` (${wo.model})` : ''}</span>
             <span className="text-xl sm:text-2xl font-black text-green-400 leading-none shrink-0">{actualQty.toLocaleString()}</span>
             <span className="text-[11px] sm:text-sm text-gray-400 shrink-0">/{targetQty.toLocaleString()}</span>

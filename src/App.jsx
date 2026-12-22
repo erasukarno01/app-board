@@ -202,7 +202,7 @@ function App() {
               </p>
             )}
           </div>
-          <button onClick={toggleTheme} className="p-1 sm:p-1.5 rounded bg-tertiary hover:bg-white/10" title={theme === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}>
+          <button onClick={toggleTheme} className="p-1 sm:p-1.5 rounded bg-tertiary hover:bg-white/10" title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
             {theme === 'dark' ? (
               <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
@@ -250,12 +250,12 @@ function App() {
 
         <div className="ml-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
           <span className={`text-[10px] font-medium whitespace-nowrap ${slidePaused ? 'text-accent-yellow' : 'text-gray-400'}`}>
-            {slidePaused ? 'DIJEDA' : 'AUTO SLIDE'}
+            {slidePaused ? 'PAUSED' : 'AUTO SLIDE'}
           </span>
           <button
             onClick={() => setSlidePaused(!slidePaused)}
             className={`p-1 rounded text-[11px] leading-none border ${slidePaused ? 'bg-accent-yellow/20 text-accent-yellow border-accent-yellow/40' : 'bg-white/5 text-gray-400 border-white/10 hover:bg-white/10'}`}
-            title={slidePaused ? 'Lanjutkan auto-slide' : 'Jeda auto-slide'}
+            title={slidePaused ? 'Resume auto-slide' : 'Pause auto-slide'}
           >
             {slidePaused ? '▶' : '⏸'}
           </button>
@@ -263,7 +263,7 @@ function App() {
             value={slideDur}
             onChange={(e) => setSlideDur(Number(e.target.value))}
             className="bg-tertiary rounded text-[10px] px-1 py-0.5 border border-white/10 text-gray-300 focus:outline-none focus:border-accent-green/40"
-            title="Durasi tiap halaman (detik)"
+            title="Seconds per page"
           >
             {slideOptions.map((s) => (
               <option key={s} value={s}>{s}s</option>

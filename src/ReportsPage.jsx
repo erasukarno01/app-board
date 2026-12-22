@@ -136,7 +136,7 @@ function ShiftCompareCard({ report }) {
     <div className="card p-2 mb-2">
       <div className="flex items-center gap-2 mb-1">
         <h2 className="text-sm font-bold">Shift comparison</h2>
-        <span className="text-[10px] text-gray-400">OEE/A/P/Q dihitung dari total tiap shift · A = (net − unplanned DT) / net</span>
+        <span className="text-[10px] text-gray-400">OEE/A/P/Q computed from shift totals · A = (net − unplanned DT) / net</span>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
         {WS.map((spec) => {
@@ -211,7 +211,7 @@ function ShiftCompareCard({ report }) {
                     <td className="py-1 pr-2">{r.workstationName || r.workstationId}</td>
                     <td className="py-1 pr-2">
                       <StatusPill status={r.status} state="recorded" />
-                      {r.partial && <span className="ml-1 text-[9px] font-bold text-amber-400" title="Capture berhenti sebelum shift selesai">⚠ partial</span>}
+                      {r.partial && <span className="ml-1 text-[9px] font-bold text-amber-400" title="Capture stopped before shift end">⚠ partial</span>}
                     </td>
                     <td className="py-1 pr-2 text-right">{int(r.actualQty)} / {int(r.targetQty)}</td>
                     <td className={`py-1 pr-2 text-right font-bold ${tone(r.oee)}`}>{pct(r.oee)}</td>
@@ -612,7 +612,7 @@ function WorkOrdersTab({ report }) {
                     <td className="py-1.5 pr-2 font-semibold">{w.woNumber || '—'}</td>
                     <td className="py-1.5 pr-2 text-gray-400">{w.productName || w.productCode || '—'}{w.model ? ` · ${w.model}` : ''}</td>
                     <td className="py-1.5 pr-2">
-                      {w.draft && <span className="mr-1 px-1 rounded bg-accent-yellow/15 text-yellow-400 font-bold" title="Shift masih draft — angka berjalan">Draft</span>}
+                      {w.draft && <span className="mr-1 px-1 rounded bg-accent-yellow/15 text-yellow-400 font-bold" title="Shift is still a draft — numbers in progress">Draft</span>}
                       <span className={(w.status || '').toLowerCase() === 'completed' ? 'text-green-400' : ''}>{w.status || '—'}</span>
                     </td>
                     <td className="py-1.5 pr-2 text-right">{int(w.planQty)}</td>
@@ -798,7 +798,7 @@ function ReportsPageInner({ toggleTheme }) {
 
         {!loading && error && (
           <div className="card p-6 text-center">
-            <p className="text-red-400 text-sm font-bold mb-1">Gagal memuat laporan</p>
+            <p className="text-red-400 text-sm font-bold mb-1">Failed to load report</p>
             <p className="text-xs text-gray-400">{error.message}</p>
           </div>
         )}
@@ -899,7 +899,7 @@ function ReportsPageInner({ toggleTheme }) {
                               <td className="py-1.5 pr-2 font-semibold">{spec.name}</td>
                               <td className="py-1.5 pr-2">
                                 <StatusPill status={row?.status} state={day.state} />
-                                {row?.partial && <span className="ml-1 text-[9px] font-bold text-amber-400" title="Capture berhenti sebelum shift selesai — angka shift tidak mewakili shift penuh">⚠ partial</span>}
+                                {row?.partial && <span className="ml-1 text-[9px] font-bold text-amber-400" title="Capture stopped before shift end — shift numbers do not represent the full shift">⚠ partial</span>}
                               </td>
                               <td className="py-1.5 pr-2 text-gray-400">{row ? `${row.workOrderNo || '—'} · ${row.model || '—'}` : '—'}</td>
                               <td className="py-1.5 pr-2 text-right">{row ? int(row.actualQty) : '—'}</td>

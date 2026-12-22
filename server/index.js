@@ -440,9 +440,9 @@ async function buildLocalMetrics(shift) {
     timestamp: new Date().toISOString(),
     sources: {
       // Delivery TIDAK punya fallback lokal: sumbernya hanya app-incl.
-      delivery: { online: false, data: null, error: 'Delivery hanya tersedia via app-incl', updatedAt: new Date().toISOString(), isMock: false },
+      delivery: { online: false, data: null, error: 'Delivery is only available via app-incl', updatedAt: new Date().toISOString(), isMock: false },
       // Stock TIDAK punya fallback lokal: sumbernya hanya app-incl.
-      stock: { online: false, data: null, error: 'Stock hanya tersedia via app-incl', updatedAt: new Date().toISOString(), isMock: false },
+      stock: { online: false, data: null, error: 'Stock is only available via app-incl', updatedAt: new Date().toISOString(), isMock: false },
       oee: { online: oeeOnline, data: oeeData, error: oeeOnline ? null : 'OEE offline', updatedAt: new Date().toISOString(), isMock: false },
       fg: { online: !!inclMetrics, data: fg, error: null, updatedAt: new Date().toISOString(), isMock: false },
     },

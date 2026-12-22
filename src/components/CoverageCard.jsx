@@ -90,6 +90,7 @@ function TotalTooltip({ active, payload, models, colors, cc }) {
 function CoverageTotalChart({ perModel, demand, demandByModel, colors }) {
   const theme = useTheme();
   const cc = chartColors(theme);
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const todayStr = todayLocal();
   const withDemand = perModel.filter((m) => m.totalDemand > 0);
   if (withDemand.length === 0) {
@@ -123,6 +124,18 @@ function CoverageTotalChart({ perModel, demand, demandByModel, colors }) {
       <div className="flex-1 min-h-[220px] md:min-h-0 basis-0">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 10, right: 8, bottom: 4, left: 0 }}>
+            {/* Pola garis untuk kebutuhan yang belum tertutup stok (bukan hanya warna). */}
+            <defs>
+              {withDemand.map((m, i) => {
+                const col = colors[m.model] || '#3b82f6';
+                return (
+                  <pattern key={`cp-${m.model}`} id={`${uid}-cov-${i}`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+                    <rect width="5" height="5" fill={col} fillOpacity={0.2} />
+                    <line x1="0" y1="0" x2="0" y2="5" stroke={col} strokeWidth="1.6" />
+                  </pattern>
+                );
+              })}
+            </defs>
             <CartesianGrid stroke={cc.grid} vertical={false} />
             <XAxis
               dataKey="label"
@@ -141,7 +154,7 @@ function CoverageTotalChart({ perModel, demand, demandByModel, colors }) {
               <Bar key={m.model} yAxisId="need" stackId="need" dataKey={`need__${m.model}`} name={m.model} fill={colors[m.model] || '#3b82f6'} maxBarSize={26} isAnimationActive={false}>
                 {data.map((entry, idx2) => {
                   const covered = m.coveredUntil && entry.date <= m.coveredUntil;
-                  return <Cell key={idx2} fill={colors[m.model] || '#3b82f6'} fillOpacity={covered ? 1 : 0.3} />;
+                  return <Cell key={idx2} fill={covered ? (colors[m.model] || '#3b82f6') : `url(#${uid}-cov-${idx})`} />;
                 })}
                 {idx === withDemand.length - 1 && (
                   <LabelList dataKey="totalNeed" position="top" style={{ fill: cc.greenText, fontSize: 9, fontWeight: 'bold' }} formatter={(v) => (Number(v) > 0 ? fmtK(v) : '')} />
@@ -167,7 +180,7 @@ function CoverageTotalChart({ perModel, demand, demandByModel, colors }) {
       />
       <div className="flex gap-3 text-[10px] text-gray-400 mt-0.5 shrink-0 flex-wrap">
         <span><span className="inline-block w-2 h-2 rounded-sm bg-gray-400 mr-1" />solid = covered</span>
-        <span><span className="inline-block w-2 h-2 rounded-sm bg-gray-400/30 mr-1" />light = uncovered</span>
+        <span><span className="inline-block w-2 h-2 rounded-sm mr-1" style={{ background: 'repeating-linear-gradient(45deg, #9ca3af 0 1px, transparent 1px 3px)', border: '1px solid #9ca3af' }} />garis = uncovered</span>
       </div>
     </div>
   );
@@ -177,6 +190,7 @@ function CoverageTotalChart({ perModel, demand, demandByModel, colors }) {
 // + garis stok (merah dashed). Titik potong = tanggal stok habis.
 function CoverageChart({ model, stock, demandRows, stockOutDate, coveredUntil, color }) {
   const cc = chartColors(useTheme());
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const todayStr = todayLocal();
   const todayLabel = fmtDDMMM(todayStr);
   const sorted = [...(demandRows || [])].sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -202,6 +216,12 @@ function CoverageChart({ model, stock, demandRows, stockOutDate, coveredUntil, c
       <div className="flex-1 min-h-[220px] md:min-h-0 basis-0">
       <ResponsiveContainer width="100%" height="100%">
         <ComposedChart data={data} margin={{ top: 14, right: 8, bottom: 4, left: 0 }}>
+          <defs>
+            <pattern id={`${uid}-uncov`} patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)">
+              <rect width="5" height="5" fill={cc.yellow} fillOpacity={0.2} />
+              <line x1="0" y1="0" x2="0" y2="5" stroke={cc.yellow} strokeWidth="1.6" />
+            </pattern>
+          </defs>
           <CartesianGrid stroke={cc.grid} vertical={false} />
           <XAxis
             dataKey="label"
@@ -223,8 +243,8 @@ function CoverageChart({ model, stock, demandRows, stockOutDate, coveredUntil, c
             {data.map((entry, idx) => {
               const isCovered = coveredUntil && entry.date <= coveredUntil;
               const isToday = entry.date === todayLocal();
-              const fill = isCovered ? cc.green : cc.yellow;
-              return <Cell key={idx} fill={fill} fillOpacity={isCovered ? 1 : 0.3} stroke={isToday ? cc.label : undefined} strokeWidth={isToday ? 1.5 : 0} />;
+              const fill = isCovered ? cc.green : `url(#${uid}-uncov)`;
+              return <Cell key={idx} fill={fill} stroke={isToday ? cc.label : undefined} strokeWidth={isToday ? 1.5 : 0} />;
             })}
             <LabelList dataKey="need" position="top" style={{ fill: cc.label, fontSize: 9, fontWeight: 'bold' }} formatter={(v) => (Number(v) > 0 ? Number(v).toLocaleString() : '')} />
           </Bar>
@@ -244,7 +264,7 @@ function CoverageChart({ model, stock, demandRows, stockOutDate, coveredUntil, c
       />
       <div className="flex gap-3 text-[10px] text-gray-400 mt-0.5 shrink-0 flex-wrap">
         <span><span className="inline-block w-2 h-2 rounded-sm bg-green-500 mr-1" />Covered (solid)</span>
-        <span><span className="inline-block w-2 h-2 rounded-sm bg-yellow-500 mr-1" style={{ opacity: 0.3 }} />Uncovered (light)</span>
+        <span><span className="inline-block w-2 h-2 rounded-sm mr-1" style={{ background: 'repeating-linear-gradient(45deg, #eab308 0 1px, transparent 1px 3px)', border: '1px solid #eab308' }} />Uncovered (garis)</span>
         <span><span className="inline-block w-2 h-2 rounded-sm bg-yellow-500 border border-white mr-1" />Today</span>
         <span><span className="inline-block w-4 border-t-2 border-dashed border-red-500 mr-1" />Stock</span>
       </div>
@@ -402,7 +422,7 @@ export function CoverageCard({ stockData, deliveryData, loading, meta }) {
                   // Tanggal covered thru yang sudah lewat jangan terbaca seolah masih cover.
                   const past = m.coveredUntil && m.coveredUntil < todayLocal();
                   return (
-                    <td className={`py-0.5 pr-2 text-right font-bold ${past ? 'text-red-400' : 'text-white'}`} title={past ? 'Covered thru sudah lewat — stok tidak menutup delivery berikutnya' : undefined}>
+                    <td className={`py-0.5 pr-2 text-right font-bold ${past ? 'text-red-400' : 'text-white'}`} title={past ? 'Covered thru is in the past — stock does not cover the next delivery' : undefined}>
                       {m.coveredUntil ? fmtDDMMM(m.coveredUntil) : (m.totalDemand === 0 ? '-' : 'today')}{past ? ' ⚠' : ''}
                     </td>
                   );

@@ -64,7 +64,7 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
 
       {/* Navigasi halaman */}
       <nav className="relative flex flex-col gap-1 p-2 shrink-0">
-        <p className="px-1 pb-1 text-[8px] font-semibold tracking-[.15em] text-gray-400">HALAMAN</p>
+        <p className="px-1 pb-1 text-[8px] font-semibold tracking-[.15em] text-gray-400">PAGES</p>
         {pages.map((p, i) => (
           <NavItem key={p.id} index={i} label={p.label} sub={p.sub} icon={p.icon} active={page === i} onClick={() => goPage(i)} />
         ))}
@@ -82,27 +82,27 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
               ? 'bg-accent-yellow/10 border-accent-yellow/40 text-accent-yellow'
               : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
           }`}
-          title={paused ? 'Lanjutkan auto-slide' : 'Jeda auto-slide'}
+          title={paused ? 'Resume auto-slide' : 'Pause auto-slide'}
         >
           <Icon path={paused ? ICONS.play : ICONS.pause} className="w-3.5 h-3.5" />
-          <span className="text-[11px] font-semibold">{paused ? 'Dijeda' : 'Berjalan'}</span>
+          <span className="text-[11px] font-semibold">{paused ? 'Paused' : 'Running'}</span>
           <span className="ml-auto text-[9px] font-mono text-gray-400">{seconds}s</span>
         </button>
         <label className="flex items-center gap-2 px-1">
           <Icon path={ICONS.clock} className="w-3.5 h-3.5 text-gray-400" />
-          <span className="text-[10px] text-gray-400">Durasi</span>
+          <span className="text-[10px] text-gray-400">Duration</span>
           <select
             value={seconds}
             onChange={(e) => setSeconds(Number(e.target.value))}
             className="ml-auto bg-tertiary border border-white/10 rounded text-[10px] px-1 py-0.5 text-gray-200 focus:outline-none focus:border-accent-green/40"
-            title="Durasi tiap halaman (detik)"
+            title="Seconds per page"
           >
             {slideOptions.map((s) => (
               <option key={s} value={s}>{s}s</option>
             ))}
           </select>
         </label>
-        {paused && <p className="px-1 text-[9px] text-accent-yellow">slide berhenti di halaman ini</p>}
+        {paused && <p className="px-1 text-[9px] text-accent-yellow">slide paused on this page</p>}
       </div>
 
       <div className="flex-1" />
@@ -110,7 +110,7 @@ export function SidePanel({ pages, page, goPage, paused, setPaused, seconds, set
       {/* Hint + versi */}
       <div className="relative p-3 border-t border-white/10 shrink-0 space-y-1">
         <p className="text-[9px] text-gray-400"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">F</kbd> fullscreen</p>
-        <p className="text-[9px] text-gray-400"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">←</kbd> <kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">→</kbd> pindah halaman</p>
+        <p className="text-[9px] text-gray-400"><kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">←</kbd> <kbd className="px-1 py-0.5 bg-tertiary rounded text-[8px]">→</kbd> change page</p>
         <p className="text-[9px] text-gray-600 pt-1">v1.0</p>
       </div>
     </aside>
