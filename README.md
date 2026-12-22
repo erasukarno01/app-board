@@ -13,12 +13,12 @@ C:\app-fg (Stock, :3007) ────┤        ▼
 C:\keeping (Curing PU, DB) ──┘   C:\app-board\server\index.js (:3092, poll 10s) → /api/metrics, /api/reports + serve dist/
 ```
 
-Delivery **hanya** dari app-incl (data sales sudah dimigrasi ke PostgreSQL `do_*`); tidak ada fallback ke `C:\app-do\data\production.db`.
+Delivery dan Stock **hanya** dari app-incl (data sales/stock ada di PostgreSQL `incl_db`); tidak ada fallback ke `C:\app-do` maupun `C:\app-stock`. Kartu Coverage adalah turunan keduanya.
 
 - Frontend: React + Vite (`src/`), kanvas TV 1920×1080 auto-scale, mode fullscreen (`F`).
 - Backend: Express (`server/index.js`) di port **3092**; service Windows **`CentralDashboard-Board`** (NSSM).
 - Board mem-prefer aggregator app-incl; bila app-incl mati, agregator lokal dipakai sebagai fallback.
-- Sumber data yang dibaca langsung dari board: Stock (`C:\app-fg`) dan **CURING PU dari project Keeping (`C:\keeping\stock_fg.db`)**. Delivery hanya lewat app-incl.
+- Sumber data yang dibaca langsung dari board: **CURING PU dari project Keeping (`C:\keeping\stock_fg.db`)**. Delivery dan Stock hanya lewat app-incl.
 
 ## Jadwal shift & hari produksi
 
@@ -69,7 +69,6 @@ Board punya 2 halaman berputar otomatis (`BOARD_SLIDE_SECONDS`, default 10 detik
 | `SHIFT_START/END/BREAKS` | `08:00/17:00/…` | Mode satu shift legacy dipakai bila `SHIFTS` kosong. |
 | `COVER_DAYS_OK/WARN` | `5/3` | Ambang status coverage. |
 | `BOARD_SLIDE_SECONDS` | `10` | Interval auto-slide; `0` = matikan. |
-| `STOCK_DB_PATH` | `C:\app-fg\stock_fg.db` | Direct SQLite + API fallback. |
 | `RACK_DB_PATH` | `C:\keeping\stock_fg.db` | Direct SQLite rack PJ drying (Keeping). |
 | `FG_BASE_URL` | `http://localhost:3007` | API material monitor (halaman 2). |
 | `STOCK_USER/PASS` | - | Login sumber FG. |

@@ -1,6 +1,18 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #67 - Stock juga hanya dari app-incl (fallback C:\app-stock dihapus); Coverage ikut otomatis
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `server/index.js`, `src/components/StockCard.jsx`, `.env`, `.env.example`, `README.md` |
+| Masalah | Kartu Stock masih punya fallback lokal ke SQLite `STOCK_DB_PATH` (`C:\app-stock\stock_fg.db`) saat app-incl tidak terjangkau, berpotensi beda dari data resmi. |
+| Akar | `readStock()` + `STOCK_DB_PATH` dipakai di `buildLocalMetrics`. |
+| Fix | `readStock()` dan `STOCK_DB_PATH` dihapus; fallback menandai Stock offline (`data:null`, error jelas); kartu Stock menampilkan state "Stock data unavailable · app-incl offline". Coverage tidak punya sumber sendiri (turunan Stock + Delivery) sehingga otomatis memakai data app-incl dan state offline yang sudah ada (Fix #54). |
+| Verifikasi | Tidak ada rujukan `STOCK_DB_PATH`/`readStock`/`app-stock` di kode dan env. Live setelah restart: stock online 9.279 pcs / 6 model, delivery 96%, rack Keeping online. `node --check` OK, build sukses, service Running. |
+| Pelajaran | Sama seperti Delivery: satu kartu satu sumber kebenaran; fallback diam-diam ke salinan DB lokal menyesatkan. Kartu turunan (Coverage) mewarisi kebijakan sumber induknya. |
+| Log Keyword | Stock app-incl, hapus fallback app-stock, STOCK_DB_PATH, Coverage turunan, offline state, Fix #67 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` + `Restart-Service CentralDashboard-Board`. |
 ### Fix #66 - Delivery hanya bersumber dari app-incl (fallback C:\app-do dihapus)
 | Kolom | Isi |
 |---|---|

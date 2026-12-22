@@ -35,7 +35,7 @@ export function StockCard({ data, loading, deliveryData, meta }) {
     if (!demandByModel.has(r.model)) demandByModel.set(r.model, []);
     demandByModel.get(r.model).push(r);
   }
-  if (loading || !data || !data.data) {
+  if (loading) {
     return (
       <div className="h-full card p-2 animate-pulse">
         <div className="h-4 w-16 bg-tertiary rounded mb-2" />
@@ -44,6 +44,28 @@ export function StockCard({ data, loading, deliveryData, meta }) {
           <div className="flex-1 bg-tertiary rounded h-8" />
         </div>
         <div className="flex-1 bg-tertiary rounded" />
+      </div>
+    );
+  }
+  // Stock bersumber hanya dari app-incl: tampilkan offline yang jujur.
+  if (!data || !data.data) {
+    return (
+      <div className="h-full min-h-0 card p-2 flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between gap-1 mb-1 shrink-0">
+          <div className="flex items-center gap-1.5">
+            <div className="w-5 h-5 rounded bg-accent-green/20 flex items-center justify-center shrink-0">
+              <svg className="w-3 h-3 text-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <span className="text-xs font-semibold whitespace-nowrap">Stock FG</span>
+          </div>
+          <StatusBadge online={false} />
+        </div>
+        <div className="flex-1 flex flex-col items-center justify-center text-center gap-1">
+          <p className="text-sm font-bold text-white">Stock data unavailable</p>
+          <p className="text-[11px] text-gray-400">{data?.error || 'app-incl offline'}</p>
+        </div>
       </div>
     );
   }

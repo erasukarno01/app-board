@@ -287,37 +287,6 @@ function trySqlite(file, fn, fallback) {
   try { return fn(openSqlite(file)); } catch (e) { console.error('[sqlite]', path.basename(file), e.message); return fallback; }
 }
 
-// ── Sumber: stock FG (app-stock stock_fg.db) ──
-function readStock() {
-  const file = process.env.STOCK_DB_PATH || 'C:\\app-stock\\stock_fg.db';
-  return trySqlite(file, (db) => {
-    const stockOverview = db.prepare(`SELECT p.model, p.part_name, p.color, p.min_stock, p.max_stock, COALESCE(inv.total_qty_pcs,0) current_pcs, COALESCE(inv.total_qty_box,0) current_box FROM products p LEFT JOIN inventory inv ON inv.model=p.model WHERE p.is_active=1 ORDER BY p.model`).all();
-    const totalPcs = stockOverview.reduce((s, r) => s + r.current_pcs, 0);
-    const totalBox = stockOverview.reduce((s, r) => s + r.current_box, 0);
-    const q = (sql) => { try { return db.prepare(sql).get().n || 0; } catch { return 0; } };
-    const todayInPcs = q(`SELECT COALESCE(SUM(qty_pcs),0) n FROM stock_in WHERE date(created_at)=date('now','localtime')`);
-    const todayOutPcs = q(`SELECT COALESCE(SUM(qty_pcs),0) n FROM stock_out WHERE date(created_at)=date('now','localtime')`);
-    const recent = (tbl) => { try { return db.prepare(`SELECT date(created_at) date, SUM(qty_pcs) total FROM ${tbl} WHERE date(created_at)>=date('now','-7 days') GROUP BY 1 ORDER BY 1`).all(); } catch { return []; } };
-    let modelDaily = [];
-    try {
-      modelDaily = db.prepare(`
-        SELECT model, date, SUM(inQty) as inQty, SUM(outQty) as outQty FROM (
-          SELECT model, substr(in_timestamp,1,10) as date, SUM(qty_pcs) as inQty, 0 as outQty
-          FROM stock_in WHERE COALESCE(wo_full,'') NOT LIKE 'ADJ%' AND COALESCE(saving_code,'') NOT LIKE 'ADJ%'
-            AND substr(in_timestamp,1,10) BETWEEN date('now','localtime','-6 days') AND date('now','localtime')
-          GROUP BY model, substr(in_timestamp,1,10)
-          UNION ALL
-          SELECT model, delivery_date as date, 0 as inQty, SUM(qty_pcs) as outQty
-          FROM stock_out WHERE COALESCE(customer_name,'') <> 'ADJUSTMENT'
-            AND delivery_date BETWEEN date('now','localtime','-6 days') AND date('now','localtime')
-          GROUP BY model, delivery_date
-        ) GROUP BY model, date ORDER BY date ASC
-      `).all();
-    } catch { modelDaily = []; }
-    return { totalPcs, totalBox, todayInPcs, todayOutPcs, stockOverview, recentIn: recent('stock_in'), recentOut: recent('stock_out'), modelDaily, wip: [] };
-  }, {});
-}
-
 // ── Sumber: rack CURING PU dari project Keeping (C:\keeping\stock_fg.db) ──
 // Keeping adalah aplikasi PU drying rack: tabel rack_settings/rack_slots/
 // rack_logs. Dibaca read-only lalu dipetakan ke bentuk kartu CURING PU.
@@ -463,7 +432,6 @@ async function buildLocalMetrics(shift) {
   const rawOee = inclMetrics?.sources?.oee?.data || directOee || { workstations: [] };
   const oeeOnline = Boolean(inclMetrics?.sources?.oee?.online ?? directOee);
   const oeeData = sanitizeOeePayload(rawOee, { shift, dailyTargetFor });
-  const stockInner = normalizeStock(readStock());
   const fg = inclMetrics?.sources?.fg?.data
     ? inclMetrics.sources.fg.data
     : normalizeFgMaterialMonitor({});
@@ -473,7 +441,8 @@ async function buildLocalMetrics(shift) {
     sources: {
       // Delivery TIDAK punya fallback lokal: sumbernya hanya app-incl.
       delivery: { online: false, data: null, error: 'Delivery hanya tersedia via app-incl', updatedAt: new Date().toISOString(), isMock: false },
-      stock: { online: true, data: stockInner, error: null, updatedAt: new Date().toISOString(), isMock: false },
+      // Stock TIDAK punya fallback lokal: sumbernya hanya app-incl.
+      stock: { online: false, data: null, error: 'Stock hanya tersedia via app-incl', updatedAt: new Date().toISOString(), isMock: false },
       oee: { online: oeeOnline, data: oeeData, error: oeeOnline ? null : 'OEE offline', updatedAt: new Date().toISOString(), isMock: false },
       fg: { online: !!inclMetrics, data: fg, error: null, updatedAt: new Date().toISOString(), isMock: false },
     },
