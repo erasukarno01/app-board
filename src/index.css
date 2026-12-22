@@ -434,3 +434,24 @@ html {
 html.tv-scaled {
   font-size: 16px !important;
 }
+
+/* ── Optimasi TV: tajam, ringan, lebih terbaca ──────────────────────
+   - backdrop blur & animasi denyut membebani GPU TV dan mengaburkan teks
+   - label 8-10px dinaikkan 1px (kanvas diskala, jadi ikut membesar)
+   Desktop/mobile tidak terkena (hanya html.tv-scaled). */
+html.tv-scaled .card,
+html.tv-scaled .ws-card,
+html.tv-scaled .curing-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.tv-scaled .animate-pulse,
+html.tv-scaled .animate-ping {
+  animation: none !important;
+}
+html.tv-scaled * {
+  transition-duration: 0s !important;
+}
+html.tv-scaled .text-\[8px\] { font-size: 9px; }
+html.tv-scaled .text-\[9px\] { font-size: 10px; }
+html.tv-scaled .text-\[10px\] { font-size: 11px; }

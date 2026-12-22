@@ -1,6 +1,18 @@
 1: # Changelog Perbaikan — Central Dashboard (app-board)
 2: 
 3: <!-- ENTRI BARU DI BAWAH BARIS INI -->
+### Fix #63 - Optimasi tampilan TV: tajam, ringan, label lebih terbaca
+| Kolom | Isi |
+|---|---|
+| Tanggal | 2026-12-22 |
+| File | `src/index.css` |
+| Masalah | Tampilan TV bisa lebih jelas dan "powerful": efek blur/animasi membebani GPU TV dan mengaburkan teks kecil; label 8–10px sulit dibaca dari jarak tonton. |
+| Akar | `.card` memakai `backdrop-filter: blur(10px)` (mahal di GPU TV), animasi denyut/transisi global tetap berjalan, dan ukuran teks arbitrer px sangat kecil. |
+| Fix | Lapisan khusus `html.tv-scaled` (hanya TV, desktop/mobile tidak berubah): (1) `backdrop-filter: none` untuk card; (2) hentikan `animate-pulse`/`animate-ping`; (3) durasi transisi 0; (4) label `text-[8px]/[9px]/[10px]` naik 1px (9/10/11px) sehingga ikut skala TV. |
+| Verifikasi | Playwright: TV 960×540, 4800×2170, 3840×2160 → `tv-scaled=true`, backdrop blur nonaktif, label 11px (dari 10px), **0 kartu overflow**, 0 error konsol. Desktop 1920 → tidak berubah (blur aktif, label 10px, `tv-scaled=false`). Screenshot 960 & 4K diperiksa. |
+| Pelajaran | Optimasi TV yang aman: matikan efek mahal (blur/animasi) dan naikkan teks kecil sedikit, tanpa menyentuh layout maupun desktop. |
+| Log Keyword | optimasi TV, backdrop blur, animasi denyut, label 11px, Fix #63 |
+| Deploy | ✅ LIVE 2026-12-22 — `vite build` (hard-refresh TV). |
 ### Fix #62 - TV 2K/4K: kanvas desain 1920×1080 diskala proporsional (identik dengan desktop)
 | Kolom | Isi |
 |---|---|
