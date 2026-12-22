@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+await page.goto('http://localhost:3092', { waitUntil: 'networkidle' });
+await page.waitForTimeout(3000);
+const cards = page.locator('.card');
+const cov = cards.nth(await cards.count() - 1);
+await cov.screenshot({ path: 'cov-gap.png' });
+await browser.close();
+console.log('saved');

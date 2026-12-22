@@ -1,0 +1,1 @@
+- [Always verify with Playwright before done](feedback_always_verify_playwright.md) — jalankan check-board-pages.mjs + check-slide-controls.mjs (dan lihat screenshot) sebelum lapor selesai

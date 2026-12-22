@@ -1,0 +1,26 @@
+# dependensi & build
+node_modules/
+dist/
+dist-new/
+dist-rebuilt-*/
+src-stage/
+src-reconstructed-*/
+
+# data & runtime (DB laporan, cache, log)
+data/
+logs
+/logs/
+.tmp-*
+
+# rahasia
+.env
+
+# database & backup
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# artefak screenshot audit
+cov-*.png
+coverage-fix.png
